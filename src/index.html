@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>宣化漫游 3D · 古城自由行</title>
+<style>/*CSS*/</style></head>
+<body>
+<svg id="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-drive" viewBox="0 0 24 24"><path d="M3 17H2v-5l2-2 2-5h12l2 5 2 2v5h-2v2h-3v-2H6v2H3z M4 10h16M6 14h2m8 0h2"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m5 13 2-4 4-1 5 5 4-1m-9-4-1 7 5 2 2 5m-7-7-2 4-4 2"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><path d="M10 1.5h4m-2 0V4m7 3 2-2m-9 8 3-4"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m2 5 7-2 6 2 7-2v16l-7 2-6-2-7 2zm7-2v16m6 2V5"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="2.8"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m7 5 7 7-7 7m7-14 7 7-7 7"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+<symbol id="i-dusk" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11 9.5 9.5 0 1 0 11 11Z"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4l1 1v11H2V8z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm12-1c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13 1 5 5m0-5-5 5"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="i-pad" viewBox="0 0 24 24"><path d="M10 6H7C4 6 1 15 2 18s4 0 6-2h8c2 2 5 5 6 2s-2-12-5-12zM6 11h4m-2-2v4m7-1h.2m2-2h.2"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+</svg>
+<canvas id="screen" aria-label="宣化古城 3D 漫游"></canvas>
+<div id="loading"><span class="chev"></span><strong>宣化漫游</strong><small id="loadingText">正在布置古城街景…</small></div>
+<section id="home" hidden>
+ <div id="brand"><span class="chev"></span>张家口 · 宣化区<span class="tag">3D　1.1</span></div>
+ <div id="intro">
+ <h1>宣化<span>漫游</span></h1>
+ <div class="english">XUANHUA <b>//</b> OLD TOWN</div>
+ <nav>
+  <button class="slab sun" id="drive"><svg><use href="#i-drive"/></svg><span>驾车出发</span><svg><use href="#i-next"/></svg></button>
+  <button class="slab" id="walk"><svg><use href="#i-walk"/></svg><span>步行探索</span><svg><use href="#i-next"/></svg></button>
+  <button class="slab" id="race"><svg><use href="#i-timer"/></svg><span>穿城计时赛</span><svg><use href="#i-next"/></svg></button>
+ </nav>
+ </div>
+ <div id="foot"><button id="help"><svg><use href="#i-pad"/></svg>操作说明</button><button id="pictures"><svg><use href="#i-cam"/></svg>旅行相册 <b id="homeCount">0 / 4</b></button></div>
+</section>
+<section id="hud" hidden>
+ <div id="loc"><svg><use href="#i-pin"/></svg><b id="area"></b><i></i><span id="travel"></span></div>
+ <canvas id="mini" width="408" height="408" title="打开地图（M）"></canvas><span id="north">N</span>
+ <div id="status"><small id="taskTitle"></small><div id="target"></div></div>
+ <div id="marker"><div id="markTxt"></div><i></i></div>
+ <div id="dash"><em id="gear"></em><strong id="kph"></strong><small>KM/H</small><span><i id="rev"></i></span></div>
+ <div id="keys"></div><div id="banner"></div><div id="countdown"></div>
+ <div id="touch"><div class="dpad"><button data-key="KeyW">▲</button><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div>
+ <div class="act"><button data-do="KeyE">上下车</button><button data-do="KeyF">拍照</button><button data-key="Space">刹车</button></div></div>
+</section>
+<div id="tools" hidden>
+ <button id="map" title="全城地图（M）" aria-label="地图"><svg><use href="#i-map"/></svg></button>
+ <button id="light" title="切换日照（N）" aria-label="日照"><svg><use href="#i-sun"/></svg></button>
+ <button id="audio" title="切换音效（V）" aria-label="音效"><svg><use href="#i-sound"/></svg></button>
+ <button id="wide" title="全屏（G）" aria-label="全屏"><svg><use href="#i-full"/></svg></button>
+ <button id="pause" title="暂停（Esc）" aria-label="暂停"><svg><use href="#i-pause"/></svg></button>
+</div>
+<div id="modal" hidden><article role="dialog" aria-modal="true" aria-labelledby="heading">
+<header><div><small id="sublabel"></small><h2 id="heading"></h2></div><button id="close" aria-label="关闭"><svg><use href="#i-x"/></svg></button></header>
+<div id="body"></div><footer id="buttons"></footer></article></div>
+<div id="flash" hidden></div>
+<div id="rotate">请横屏游玩</div>
+<script>/*SCRIPT*/</script>
+</body></html>
