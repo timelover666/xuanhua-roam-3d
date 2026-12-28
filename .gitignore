@@ -1,5 +1,0 @@
-/build/
-*.zip
-*.app
-.DS_Store
-/mac/.build.*
