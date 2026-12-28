@@ -62,6 +62,6 @@ require('./driver.cjs')(async(page,shot,url)=>{
  }))
  await page.waitForTimeout(160);await shot('finish')
  await mode('finish')
- console.log('PASS - continuous route through all three towers, 4 photo saves, pause, movement, offline',errors)
+ console.log('PASS - continuous ride through the gate, around the drum tower and to the bell tower, 4 photo saves, pause, movement, offline',errors)
  assert.deepEqual(errors,[])
 })

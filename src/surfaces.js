@@ -5,7 +5,13 @@ window.loadSurfaces=async()=>{
     const img=new Image()
     img.src=url
     await img.decode()
-    const t=new T.Texture(img)
+    let data=img
+    if(window.compactScene && img.width>512){
+      data=document.createElement('canvas')
+      data.width=key==='day'?1280:512;data.height=Math.round(data.width*img.height/img.width)
+      data.getContext('2d').drawImage(img,0,0,data.width,data.height)
+    }
+    const t=new T.Texture(data)
     if(!key.endsWith('nor_gl')&&!key.endsWith('Rough'))t.colorSpace=T.SRGBColorSpace
     t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=key==='day'?1:6
     t.needsUpdate=true;textures[key]=t
@@ -21,7 +27,7 @@ function stone(name,color,roughness,amt){
 }
 function atmosphere(scene){
  const sky=textures.day
- if(sky){
+ if(sky&&!window.compactScene){
    // A separate reflection sampler lets the window glass reflect the sky, even indoors.
    const reflection=sky.clone()
    reflection.mapping=T.EquirectangularReflectionMapping;reflection.needsUpdate=true
@@ -67,11 +73,11 @@ function atmosphere(scene){
  }
  const hemi=new T.HemisphereLight(0xe1edff,0xd3c4b5,1.54),sun=new T.DirectionalLight(0xfff3df,2.71)
  scene.add(sun,hemi,sun.target);sun.castShadow=true
- sun.shadow.mapSize.set(3072,3072)
+ sun.shadow.mapSize.setScalar(window.compactScene?1024:3072)
  Object.assign(sun.shadow.camera,{left:-61,right:61,bottom:-61,top:61,near:.5,far:400})
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.000132;sun.shadow.normalBias=.0285
  const dir=new T.Vector3(83,121,86)
- scene.fog=new T.Fog(0xcdd7df,38,310)
+ scene.fog=new T.Fog(0xcdd7df,38,window.compactScene?220:310)
  let cx=-2000,cz=-2000
  function follow(cam,target){
    backdrop.position.copy(cam.position)

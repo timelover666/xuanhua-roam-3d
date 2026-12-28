@@ -91,16 +91,139 @@ footer button{flex:1;height:2.88rem;letter-spacing:.04em;font-size:1rem}
 .empty svg{font-size:2rem;color:#9bafba}
 #flash{background:white;pointer-events:none;animation:fade .34s ease-out forwards}
 @keyframes fade{to{opacity:0}}
-#touch,#rotate{display:none}
-@media(pointer:coarse){
- #touch{display:block}
- .dpad,.act{display:grid;position:absolute;bottom:3%;left:4%;grid-template-columns:repeat(3,4.3rem);gap:.45rem;pointer-events:auto}
- .dpad button:first-child{grid-column:2}.dpad button:nth-child(2){grid-column:1}
- .act{left:auto;right:4%;grid-template-columns:repeat(2,4.6rem)}
- .act button:last-child{grid-column:1/3}
- #touch button{height:3.6rem;border-radius:.62rem;background:#132331c9;border:1px solid #ffffff60;font-size:1.16rem}
- #touch button:active{background:#996a1e}
- #mini{bottom:25%}#north{bottom:calc(25% + 10.9rem)}#dash{bottom:24%}
- #tools button{height:3.6rem;width:3.6rem}#status{top:calc(4% + 4.3rem)}
+#touch{display:none}
+:root{
+ --sl:max(env(safe-area-inset-left,0px),13px);--sr:max(env(safe-area-inset-right,0px),13px);
+ --st:max(env(safe-area-inset-top,0px),12px);--sb:max(env(safe-area-inset-bottom,0px),13px)
 }
-@media(max-aspect-ratio:1/1){#rotate{display:block;position:absolute;bottom:1.5%;text-align:center;width:100%;color:white;font-size:3vw;text-shadow:0 1px 3px #102335;pointer-events:none}}
+html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+article,article *{touch-action:pan-y}
+article{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.touchMode{font-size:clamp(12px,2.75vmin,17px);--ctl:clamp(40px,9vmin,52px);--pad:clamp(118px,33vmin,174px);--radar:clamp(76px,21vmin,119px)}
+.touchMode #touch{display:block}
+.touchMode #keys{display:none}
+.touchMode #brand,.touchMode #intro,.touchMode #foot{left:max(5%,var(--sl))}
+.touchMode #brand{top:calc(var(--st) + 6px)}
+.touchMode #tools{right:var(--sr);top:var(--st);gap:5px}
+.touchMode #tools button,.touchMode #close{width:var(--ctl);height:var(--ctl);font-size:1.3rem}
+.touchMode #loc{left:var(--sl);top:var(--st);padding:.55rem .68rem;gap:.4rem;font-size:1.08rem}
+.touchMode #status{top:calc(var(--st) + var(--ctl) + 8px);right:var(--sr);padding:.5rem .75rem;font-size:1.15rem}
+.touchMode #foot{bottom:var(--sb);font-size:1.1rem}
+.touchMode #foot button{min-height:36px}
+.touchMode #intro{top:19%}
+.touchMode h1{font-size:clamp(42px,15vmin,92px)}
+.touchMode .english{margin:.42rem 0 1.4rem}
+.touchMode nav{gap:.54rem}
+.touchMode .slab{height:clamp(38px,10.8vmin,58px);width:17rem}
+.touchMode #dash{left:50%;right:auto;bottom:var(--sb);transform:translateX(-50%);gap:.5rem;padding:.42rem 1rem .72rem}
+.touchMode #dash strong{font-size:2rem}
+.touchMode #dash em{font-size:1.02rem}
+.touchMode #dash small{font-size:.72rem}
+.touchMode #mini{left:var(--sl);top:calc(var(--st) + 3.9rem);bottom:auto;width:var(--radar);height:var(--radar)}
+.touchMode #north{left:calc(var(--sl) + var(--radar)*.5);top:calc(var(--st) + 3.9rem);bottom:auto;translate:-50% -50%}
+.touchMode #banner{max-width:44%;top:calc(var(--st) + var(--ctl) + 10px);white-space:normal;text-align:center;font-size:1rem;padding:.52rem .78rem}
+.touchMode #marker{font-size:1rem}
+.touchMode #modal{padding:var(--st) var(--sr) var(--sb) var(--sl)}
+.touchMode article{font-size:1.1rem;padding:1.18rem 1.42rem;max-height:100%;max-width:100%;width:min(38rem,100%)}
+.touchMode #modal{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.touchMode footer button,.touchMode .opt,.touchMode .spot{min-height:38px}
+.touchMode .opt{padding:.54rem .8rem;align-items:center}
+.touchMode .spot{padding:.63rem .85rem}
+.touchMode #body{margin:.6rem 0 1rem}
+.touchMode header{padding-bottom:.7rem}
+.touchMode .mapPanel{width:min(46rem,100%)}
+.touchMode .mapFlex{grid-template-columns:minmax(0,37%) 1fr;gap:1rem}
+.touchMode #plan{width:100%;height:auto}
+.touchMode .subtle{font-size:.92rem}
+#stick,.pedals,.act{position:absolute;pointer-events:auto;bottom:var(--sb)}
+#stick{width:var(--pad);height:var(--pad);left:var(--sl);border-radius:50%;background:#0819298f;box-shadow:inset 0 0 0 2px #ffffff69,0 4px 16px #05152530;touch-action:none}
+#stick>*{pointer-events:none;position:absolute;top:50%;left:50%;translate:-50% -50%;font:900 1.05rem Arial}
+#stick span:first-child{top:12%}#stick span:nth-child(2){left:12%}#stick span:nth-child(3){left:88%}#stick span:nth-child(4){top:88%}
+#stick i{height:45%;width:45%;border-radius:50%;background:linear-gradient(#faffffe6,#c6d1dce0);border:2px solid #ffffffbf;box-shadow:0 .24rem .58rem #0007}
+#stick.held i{background:var(--gold);border-color:#ffefb9}
+.act,.pedals{right:var(--sr);display:flex;gap:9px;align-items:center}
+#touch button{font-size:1.15rem;line-height:1.12;font-weight:750;border-radius:16px;background:#102033d9;border:1px solid #fffa;box-shadow:0 3px 9px #0b122c30;touch-action:none;min-width:46px;min-height:43px}
+.pedals button{height:calc(var(--pad)*.56);width:calc(var(--pad)*.52);border-radius:22px!important}
+#touch [data-key="KeyW"]{background:var(--gold);font-size:1.28rem;color:#172133;border:1px solid #fff0ac}
+#touch .held,#touch button:active{transform:scale(.93);filter:brightness(.81);border-color:var(--gold)}
+.act{bottom:calc(var(--sb) + var(--pad)*.56 + 11px)}
+.act button{height:calc(var(--pad)*.36);width:calc(var(--pad)*.52)}
+#touch [data-do="KeyR"]{width:var(--pad)}
+#touch [data-do="KeyF"].ready{color:var(--gold);border:2px solid var(--gold)}
+@media (max-aspect-ratio: 1/1){
+ :root{font-size:clamp(12px,3.65vw,18px)}
+ #home{background:linear-gradient(#081c38a1,transparent 40%,transparent 59%,#091628c9 88%,#091624f3)}
+ #brand,.touchMode #brand{top:var(--st);height:var(--ctl,41px);left:var(--sl);font-size:.91rem;letter-spacing:.07em;gap:.6rem}
+ #intro,.touchMode #intro{top:0;left:0;width:100%;height:100%;text-align:center;pointer-events:none;padding-top:calc(var(--st) + var(--ctl,41px) + 4vh)}
+ h1,.touchMode h1{font-size:min(16.5vw,8.8vh);transform-origin:50% 50%}
+ .english,.touchMode .english{font-size:min(3vw,1.58vh);margin:.4rem 0 0}
+ nav,.touchMode nav{pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 6.7vh);width:min(76vw,340px);gap:clamp(6px,1.2vh,12px)}
+ .slab,.touchMode .slab{height:clamp(40px,6vh,58px);width:100%;font-size:1.2rem}
+ #foot,.touchMode #foot{left:50%;transform:translateX(-50%);width:100%;justify-content:center;font-size:1rem;bottom:var(--sb);gap:1.85rem}
+ .touchMode #loc{top:calc(var(--st) + 2px);font-size:1rem;height:36px}
+ .touchMode #status{font-size:1.23rem}
+ .touchMode #banner{max-width:88%;width:max-content;top:auto;bottom:calc(var(--sb) + var(--pad) + 21px)}
+ .touchMode #dash{left:auto;right:var(--sr);transform:none;bottom:calc(var(--sb) + var(--pad) + 77px)}
+ .touchMode .mapFlex{grid-template-columns:1fr;gap:.15rem}
+ .touchMode #plan{margin:auto;width:min(35vw,18vh);height:auto}
+ .touchMode .mapFlex>div>p{margin:.44em 0}
+ .touchMode .mapFlex .spot{min-height:42px}
+ .touchMode .tag{font-size:.77rem}
+ .touchMode #tools{gap:4px}
+ .touchMode #travel,.touchMode #loc i{display:none}
+}
+@media(max-width:365px){
+ .touchMode #tools{gap:3px}.touchMode #brand .tag{display:none}
+ .touchMode #tools button{width:37px;height:37px}
+ .touchMode #loc{gap:.2rem;padding:0 .46rem;font-size:.93rem}
+}
+@media(max-height:410px) and (orientation:landscape){
+ .touchMode #intro{top:15.5%}.touchMode h1{font-size:12.8vh}.touchMode .english{margin:.34rem 0 1rem}
+ .touchMode #brand{top:var(--st)}.touchMode #foot{bottom:calc(var(--sb) - 4px)}
+ .touchMode #foot button{min-height:30px}.touchMode .slab{height:clamp(33px,10.8vh,45px)}
+ .touchMode header small{display:none}.touchMode h2{font-size:1.55rem}
+ .touchMode #plan{width:auto;max-width:100%;max-height:49vh}
+ .touchMode .spot{padding:.45rem .66rem;min-height:32px}
+ .touchMode .mapFlex .subtle,.touchMode .mapFlex div>p{display:none}
+ .touchMode header{padding-bottom:.4rem}.touchMode #body{margin:.46rem 0 .68rem}
+ .touchMode .opt{min-height:32px;margin:.34rem 0;padding:.32rem .7rem}
+ .touchMode .mapPanel{width:min(40rem,100%)}
+ .touchMode article{padding:.81rem 1.1rem}
+}
+@media (max-aspect-ratio:1/1) and (max-width:550px){
+ .touchMode #brand .tag{display:none}
+ .touchMode #intro{padding-top:calc(var(--st) + var(--ctl) + 2.4vh)}
+}
+@media (max-aspect-ratio:1/1) and (max-height:715px){
+ .touchMode nav{gap:5px;bottom:calc(var(--sb) + 6.3vh)}
+ .touchMode .slab{height:clamp(36px,5.85vh,43px)}
+ .touchMode #intro{padding-top:calc(var(--st) + var(--ctl) + 1.1vh)}
+ .touchMode h1{font-size:7.5vh}
+ .touchMode .english{display:none}
+}
+/* A phone with the address and tab bars expanded can have under 250px of height. */
+@media (max-height:290px) and (orientation:landscape){
+ .touchMode{--ctl:35px;--pad:clamp(98px,40vh,112px);--radar:clamp(54px,25vh,69px)}
+ .touchMode .english,.touchMode .tag{display:none}
+ .touchMode #intro{top:calc(var(--st) + 22px)}
+ .touchMode h1{font-size:clamp(25px,13.5vh,39px);margin-bottom:5px}
+ .touchMode nav{gap:4px}
+ .touchMode .slab{height:clamp(32px,15vh,39px);width:min(17rem,43vw)}
+ .touchMode #foot{right:var(--sr);left:auto;gap:7px;bottom:var(--sb);background:#101c29c9;border-radius:10px;padding:1px 9px;font-size:1rem}
+ .touchMode #foot button{min-height:34px}
+ .touchMode #loc{font-size:1rem;height:32px}
+ .touchMode #mini,.touchMode #north{left:calc(var(--sl) + 10.5rem);top:calc(var(--st) + 3px)}
+ .touchMode #north{left:calc(var(--sl) + 10.5rem + var(--radar)*.5)}
+ .touchMode #status{top:calc(var(--st) + var(--ctl) + 4px);padding:.23rem .48rem}
+ .touchMode #status small{display:none}
+ .touchMode #banner{top:auto;bottom:calc(var(--sb) + 43px);max-width:45%;padding:.32rem .48rem}
+ .touchMode #dash{padding:.18rem .72rem .44rem}
+ .touchMode #dash strong{font-size:1.52rem}
+ .touchMode .act{bottom:calc(var(--sb) + var(--pad)*.56 + 6px)}
+}
+@media (max-height:290px) and (max-width:520px) and (orientation:landscape){
+ .touchMode #foot{flex-direction:column;align-items:flex-start;gap:1px}
+ .touchMode #travel,.touchMode #loc i{display:none}
+ .touchMode #mini{left:calc(var(--sl) + 7rem)}
+ .touchMode #north{left:calc(var(--sl) + 7rem + var(--radar)*.5)}
+}

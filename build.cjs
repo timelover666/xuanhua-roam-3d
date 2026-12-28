@@ -4,7 +4,7 @@ const read=f=>fs.readFileSync(f,'utf8')
 const t=read('vendor/three.mjs')
 const engine=t.slice(0,t.lastIndexOf('export{'))+'window.THREE={'+t.split('export{').pop().split('}')[0].split(',').map(x=>{let [name,key]=x.trim().split(' as ');return (key||name)+':'+name}).join(',')+'};'
 const art=Object.fromEntries(fs.readdirSync('art').filter(f=>f.endsWith('.jpg')).map(f=>[f.slice(0,-4),'data:image/jpeg;base64,'+fs.readFileSync('art/'+f).toString('base64')]))
-const js=['geometry','surfaces','street','actors','shops','towers','stalls','world','play','ui','main'].map(f=>read('src/'+f+'.js')).join('\n;\n')
+const js=['geometry','surfaces','street','actors','rider','shops','towers','stalls','roundabout','world','play','ui','main'].map(f=>read('src/'+f+'.js')).join('\n;\n')
 const script='/*\n'+read('vendor/THREE-LICENSE.txt')+'\n*/\n;(()=>{'+engine+'})();\nwindow.art='+JSON.stringify(art)+';\n'+js
 new Function(script)
 fs.writeFileSync('宣化漫游3D.html',read('src/index.html').replace('/*CSS*/',()=>read('src/style.css')).replace('/*SCRIPT*/',()=>script.replace(/<\/script/gi,'<\\/script')))

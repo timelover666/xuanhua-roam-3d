@@ -1,40 +1,67 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
-const src=fs.readFileSync('宣化漫游3D.html','utf8').replace('ui=makeUI(game,w,scene,camera,renderer)','window.test={game,w,scene,camera,renderer};ui=makeUI(game,w,scene,camera,renderer)')
-fs.writeFileSync('build/collision.html',src)
-require('./driver.cjs')(async(page,shot,url)=>{
- await page.goto(new URL('build/collision.html',url).href)
- await page.click('#drive')
- const report=await page.evaluate(()=>{
-  const {game:g,w}=test
-  let worst=0
-  function step(n,...keys){
-    g.keys.clear();for(let k of keys)g.keys.add('Key'+k)
-    for(let i=0;i<n;i++){
-     g.update(1/75)
-     const p=g.car.position,a=g.car.rotation.y
-     for(let t of [0,1.18,-1.18]){
-      const x=p.x+Math.sin(a)*t,z=p.z+Math.cos(a)*t
-      for(let b of w.walls){
-       const dx=Math.max(0,b.l-x,x-b.r),dz=Math.max(0,b.t-z,z-b.b)
-       if(dx<1.018&&dz<1.018)worst=Math.max(worst,1.018-Math.hypot(dx,dz))
-      }
+
+// Instrument the single-file build in memory. No test hooks in the delivered game.
+function probe(run){
+ const pageSource=fs.readFileSync('宣化漫游3D.html','utf8')
+   .replace('ui=makeUI(game,w,scene,camera,renderer)','window.test={game,w,camera};ui=makeUI(game,w,scene,camera,renderer)')
+   .replace('return {p,car,active,keys','window.poseMe=pose;return {p,car,active,keys')
+ assert(pageSource.includes('window.poseMe=pose;')&&pageSource.includes('window.test={game,w,camera}'))
+ return require('./driver.cjs')(async page=>{
+   await page.setContent(pageSource)
+   await page.waitForFunction(()=>!!window.test && !!window.poseMe)
+   await page.click('#drive')
+   await page.evaluate(()=>{
+     const {w,game:g}=window.test
+     // This independent clearance calculation must use circles for stone balls and the island.
+     window.clearance=(x,z,yaw)=>{
+       let gap=Infinity
+       for(const offset of [-.54,0,.54]){
+         const px=x+offset*Math.sin(yaw), pz=z+offset*Math.cos(yaw)
+         gap=Math.min(gap,72-Math.abs(px),246-Math.abs(pz))
+         for(const b of w.walls){
+           if(b.radius>0)gap=Math.min(gap,Math.hypot(px-b.x,pz-b.z)-b.radius)
+           else gap=Math.min(gap,Math.hypot(Math.max(0,b.l-px,px-b.r),Math.max(0,b.t-pz,pz-b.b)))
+         }
+       }
+       return gap-.365
      }
-    }
-  }
-  step(1,'W');step(13,'W','A');step(239,'W')
-  const before=g.car.position.clone()
-  step(160,'S')
-  const retreat=g.car.position.distanceTo(before)
-  g.start(true);g.car.position.set(8,.014,198);step(145,'W')
-  const front=g.car.position.clone();step(95,'S','A')
-  const cornerRetreat=front.distanceTo(g.car.position)
-  g.start(true);g.car.position.set(1.9,.014,196)
-  step(20,'W','D');step(95,'W');step(55,'W','A')
-  const slide=g.car.position.clone()
-  g.keys.clear()
-  return {before:before.toArray(),retreat,cornerRetreat,slide:slide.toArray(),worst}
+     window.clearHere=()=>window.clearance(g.car.position.x,g.car.position.z,g.car.rotation.y)
+     window.advance=(frames,keys='',check)=>{
+       g.keys.clear()
+       for(const key of keys)g.keys.add('Key'+key)
+       for(let i=0;i<frames;i++){g.update(1/75);if(check)check()}
+       g.keys.clear()
+     }
+   })
+   await run(page)
  })
- console.log('gate corner + head-on + oblique',report)
- assert(report.worst<.00001);assert(report.retreat>4);assert(report.cornerRetreat>2)
+}
+module.exports=probe
+
+if(require.main===module)probe(async page=>{
+ const report=await page.evaluate(()=>{
+   const {game:g,w}=test, results=[]
+   const balls=w.walls.filter(t=>t.type==='bollard'&&Math.abs(t.z-155.7)<.01).sort((a,b)=>a.x-b.x)
+   const gaps=balls.slice(1).map((b,i)=>b.x-b.radius-balls[i].x-balls[i].radius)
+   for(const [what,x,start,edge] of [['stone ball',.99,161,155.7+.36],['south gate',3.8,199,189],['drum tower island',0,-12,-21]]){
+     g.start(true);poseMe(x,start,0)
+     let closest=clearHere(),minZ=start
+     const check=()=>{closest=Math.min(closest,clearHere());minZ=Math.min(minZ,g.car.position.z)}
+     advance(235,'W',check)
+     const finalZ=g.car.position.z
+     advance(165,'S',check)
+     results.push({what,closest,stopError:minZ-(edge+.54+.365),retreat:g.car.position.z-finalZ})
+   }
+   g.start(true);poseMe(0,161,0);advance(235,'W')
+   return {results,count:balls.length,maxGap:Math.max(...gaps),minGap:Math.min(...gaps),through:g.car.position.z}
+ })
+ console.log('Front impact, reversing and passage between stone balls',report)
+ assert(report.count>=8 && report.maxGap<1.8 && report.minGap>.73)
+ assert(report.through<151)
+ for(const row of report.results){
+   assert(row.closest>=-1e-5,row.what+' overlap')
+   assert(Math.abs(row.stopError)<.075,row.what+' missed contact')
+   assert(row.retreat>2,row.what+' cannot reverse')
+ }
 })

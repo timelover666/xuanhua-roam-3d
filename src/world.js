@@ -12,12 +12,12 @@ function makeWorld(scene){
    for(let i=0;i<4;i++)uv.setXY(i,(uv.getX(i)*w+x-w/2)/rep,(uv.getY(i)*d-z-d/2)/rep)
    let mesh=add(g,geom,material,x,y,z);mesh.rotation.x=-half;mesh.receiveShadow=true;return mesh
  }
- function solid(x,z,w,d,h=16,type='block'){walls.push({x,z,w,d,h,type,l:x-w/2,r:x+w/2,t:z-d/2,b:z+d/2})}
+ function solid(x,z,w,d,h=16,type='block'){walls.push({x,z,w,d,h,type,radius:type==='island'||type==='bollard'?w/2:0,l:x-w/2,r:x+w/2,t:z-d/2,b:z+d/2})}
  function freeze(g,range=225){
    batch(g)
    g.updateMatrixWorld(true)
    const b=new T.Box3().setFromObject(g)
-   cells.push({g,x:(b.min.x+b.max.x)*.5,z:(b.min.z+b.max.z)*.5,range})
+   cells.push({g,x:(b.min.x+b.max.x)*.5,z:(b.min.z+b.max.z)*.5,range:window.compactScene?Math.min(range,215+(b.max.z-b.min.z)/2):range})
    return g
  }
  let floor=group(statics)
@@ -28,6 +28,7 @@ function makeWorld(scene){
  area(floor,0,-22,30,448,stone,0,3.6)
  area(floor,0,223.5,30,43,stone,0,4.55)
  for(const [_,z] of towers){
+   if(z===-40)continue
    area(floor,0,z,62,53,stone,.005,4.55)
    for(let s of [-1,1]){
      box(floor,s*20.75,.011,z,.25,.01,52,0x77736c)
@@ -58,6 +59,8 @@ function makeWorld(scene){
     box(floor,s*65.85,.03,z,.45,.09,len,0xe0d6c8)
    }
  }
+ const junction=group(statics)
+ const island=makeDrumIsland(junction,solid,stone,tar);freeze(junction,260)
  batch(floor,false,false)
  const fountain=Street.jets(scene)
  function tree(g,x,z,h,index){Street.tree(g,x,z,h,index,solid)}
@@ -167,7 +170,7 @@ function makeWorld(scene){
   for(let s of [-1,1])for(let k of [-1,1]){
    if(z!==180||k>0){
     tree(g,s*30,z+17*k,7.4,1);tree(g,s*37,z+17*k,6.8,3)
-    lamp(g,18.4*s,z+16*k)
+    if(z!==-40)lamp(g,18.4*s,z+16*k)
     if(z!==180)lamp(g,43*s,z+10*k,half)
    }
    if(z===180&&k>0)lamp(g,s*19.8,z+22*k)
@@ -184,7 +187,7 @@ function makeWorld(scene){
   }
   freeze(g,300)
  }
- return {env,walls,plots,towers,cells,statics,update(eye,target){
+ return {env,walls,plots,towers,cells,statics,island,update(eye,target){
    env.follow(eye,target);fountain(eye)
    for(let c of cells)c.g.visible=Math.abs(eye.position.z-c.z)<c.range
  }}

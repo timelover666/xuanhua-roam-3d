@@ -20,10 +20,13 @@ function cyl(g,x,y,z,a,b,h,c,n=12){
  const m=add(g,cyls.get(k),c,x,y,z);m.scale.y=h;return m
 }
 function texture(w,h,fn){
- const c=document.createElement('canvas');c.width=w;c.height=h
- fn(c.getContext('2d'),w,h)
+ const c=document.createElement('canvas')
+ const ratio=window.compactScene?Math.min(1,512/Math.max(w,h)):1
+ c.width=Math.ceil(w*ratio);c.height=Math.ceil(h*ratio)
+ const ctx=c.getContext('2d');ctx.scale(c.width/w,c.height/h)
+ fn(ctx,w,h)
  const t=new T.CanvasTexture(c)
- t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
+ t.colorSpace=T.SRGBColorSpace;t.anisotropy=window.compactScene?2:4
  return t
 }
 function sign(g,text,x,y,z,w,h,fg='#fff4d4',bg='#173c42',ry=0){

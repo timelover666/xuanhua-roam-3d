@@ -282,6 +282,7 @@
         elbow.rotation.x=jump?.62:.31+.11*a+.69*b*a+.13*v;
       }
     };
+    if(hero)r.bones={hips,body,head,arms,legs};
     r.pose(0,0);
     return r;
   };

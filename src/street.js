@@ -99,21 +99,32 @@ function light(g,x,z,angle,solid){
  }
  groundShade(g,x,z,1.2,1.2);solid(x,z,.31,.31,3,'light')
 }
+// Fine-grained granite. A 1.98 m pitch leaves 1.26 m clear between two spheres.
+const granite=texture(256,256,(c,w,h)=>{
+ const rng=rand(1457),img=c.createImageData(w,h)
+ for(let k=0;k<img.data.length;k+=4){
+   const v=179+Math.round(54*rng()-27-(rng()<.035?58:0))
+   img.data.set([v+5,v+3,v,255],k)
+ }
+ c.putImageData(img,0,0)
+})
+granite.wrapS=granite.wrapT=T.RepeatWrapping
+granite.repeat.set(2,1)
+const ballMat=new T.MeshStandardMaterial({map:granite,roughness:.61})
+const ballShape=new T.SphereGeometry(.36,28,18)
 function stoneBall(g,x,z,solid){
- cyl(g,x,.074,z,.28,.34,.12,0x737475)
- const m=add(g,sphere,0xbcbab5,x,.38,z);m.scale.setScalar(.36)
- groundShade(g,x,z,1.46,1.46)
- solid(x,z,.6,.6,.72,'bollard')
+ cyl(g,x,.046,z,.306,.333,.09,0x858684,24)
+ cyl(g,x,.104,z,.257,.308,.036,0xa5a4a0,24)
+ add(g,ballShape,ballMat,x,.407,z)
+ groundShade(g,x,z,1.49,1.49)
+ solid(x,z,.72,.72,.767,'bollard')
 }
 function furnish(g,solid){
  for(let s of [-1,1]){
-  for(let z of [155.7,94.4,71.7])for(let j=0;j<4;j++)stoneBall(g,s*(6.5+2.09*j),z,solid)
+  for(let z of [155.7,94.4,71.7,-10])for(let j=0;j<8;j++)stoneBall(g,s*(.99+1.98*j),z,solid)
   for(let z of [162.9,201.2,-151,-191])for(let j=0;j<6;j++)stoneBall(g,s*(4.7+1.57*j),z,solid)
-  for(let z of [-14,-24]){
-    tree(g,s*6.78,z,6.8,1,solid,true)
-    tree(g,s*11.8,z+2,7.68,4,solid,true)
-  }
-  for(let z of [-57,-64])tree(g,s*9,z,7.6,2,solid)
+  tree(g,s*13.8,-14,7.3,1,solid,true)
+  tree(g,s*13.8,-66,7.3,2,solid,true)
   for(let [z,sign] of [[149,1],[114,1],[28,-1],[64,-1],[-135,1],[-76,-1],[-186,1],[212,-1]]){
    if(s!==sign)continue
    let x=9.02*s

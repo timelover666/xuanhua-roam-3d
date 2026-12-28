@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
-<title>宣化漫游 3D · 古城自由行</title>
+<title>宣化漫游 3D · 电动车版</title>
 <style>:root{color-scheme:dark;--gold:#ffce4a;--ink:#121d27;--paper:#fff9ed;--u:min(1vw,1.78vh);font:600 calc(var(--u)*1.35)/1.42 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--paper)}
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 html,body,#screen,#home,#loading,#modal,#flash,#hud{margin:0;width:100%;height:100%;overflow:hidden;position:absolute;inset:0}
@@ -97,23 +97,146 @@ footer button{flex:1;height:2.88rem;letter-spacing:.04em;font-size:1rem}
 .empty svg{font-size:2rem;color:#9bafba}
 #flash{background:white;pointer-events:none;animation:fade .34s ease-out forwards}
 @keyframes fade{to{opacity:0}}
-#touch,#rotate{display:none}
-@media(pointer:coarse){
- #touch{display:block}
- .dpad,.act{display:grid;position:absolute;bottom:3%;left:4%;grid-template-columns:repeat(3,4.3rem);gap:.45rem;pointer-events:auto}
- .dpad button:first-child{grid-column:2}.dpad button:nth-child(2){grid-column:1}
- .act{left:auto;right:4%;grid-template-columns:repeat(2,4.6rem)}
- .act button:last-child{grid-column:1/3}
- #touch button{height:3.6rem;border-radius:.62rem;background:#132331c9;border:1px solid #ffffff60;font-size:1.16rem}
- #touch button:active{background:#996a1e}
- #mini{bottom:25%}#north{bottom:calc(25% + 10.9rem)}#dash{bottom:24%}
- #tools button{height:3.6rem;width:3.6rem}#status{top:calc(4% + 4.3rem)}
+#touch{display:none}
+:root{
+ --sl:max(env(safe-area-inset-left,0px),13px);--sr:max(env(safe-area-inset-right,0px),13px);
+ --st:max(env(safe-area-inset-top,0px),12px);--sb:max(env(safe-area-inset-bottom,0px),13px)
 }
-@media(max-aspect-ratio:1/1){#rotate{display:block;position:absolute;bottom:1.5%;text-align:center;width:100%;color:white;font-size:3vw;text-shadow:0 1px 3px #102335;pointer-events:none}}
+html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+article,article *{touch-action:pan-y}
+article{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.touchMode{font-size:clamp(12px,2.75vmin,17px);--ctl:clamp(40px,9vmin,52px);--pad:clamp(118px,33vmin,174px);--radar:clamp(76px,21vmin,119px)}
+.touchMode #touch{display:block}
+.touchMode #keys{display:none}
+.touchMode #brand,.touchMode #intro,.touchMode #foot{left:max(5%,var(--sl))}
+.touchMode #brand{top:calc(var(--st) + 6px)}
+.touchMode #tools{right:var(--sr);top:var(--st);gap:5px}
+.touchMode #tools button,.touchMode #close{width:var(--ctl);height:var(--ctl);font-size:1.3rem}
+.touchMode #loc{left:var(--sl);top:var(--st);padding:.55rem .68rem;gap:.4rem;font-size:1.08rem}
+.touchMode #status{top:calc(var(--st) + var(--ctl) + 8px);right:var(--sr);padding:.5rem .75rem;font-size:1.15rem}
+.touchMode #foot{bottom:var(--sb);font-size:1.1rem}
+.touchMode #foot button{min-height:36px}
+.touchMode #intro{top:19%}
+.touchMode h1{font-size:clamp(42px,15vmin,92px)}
+.touchMode .english{margin:.42rem 0 1.4rem}
+.touchMode nav{gap:.54rem}
+.touchMode .slab{height:clamp(38px,10.8vmin,58px);width:17rem}
+.touchMode #dash{left:50%;right:auto;bottom:var(--sb);transform:translateX(-50%);gap:.5rem;padding:.42rem 1rem .72rem}
+.touchMode #dash strong{font-size:2rem}
+.touchMode #dash em{font-size:1.02rem}
+.touchMode #dash small{font-size:.72rem}
+.touchMode #mini{left:var(--sl);top:calc(var(--st) + 3.9rem);bottom:auto;width:var(--radar);height:var(--radar)}
+.touchMode #north{left:calc(var(--sl) + var(--radar)*.5);top:calc(var(--st) + 3.9rem);bottom:auto;translate:-50% -50%}
+.touchMode #banner{max-width:44%;top:calc(var(--st) + var(--ctl) + 10px);white-space:normal;text-align:center;font-size:1rem;padding:.52rem .78rem}
+.touchMode #marker{font-size:1rem}
+.touchMode #modal{padding:var(--st) var(--sr) var(--sb) var(--sl)}
+.touchMode article{font-size:1.1rem;padding:1.18rem 1.42rem;max-height:100%;max-width:100%;width:min(38rem,100%)}
+.touchMode #modal{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.touchMode footer button,.touchMode .opt,.touchMode .spot{min-height:38px}
+.touchMode .opt{padding:.54rem .8rem;align-items:center}
+.touchMode .spot{padding:.63rem .85rem}
+.touchMode #body{margin:.6rem 0 1rem}
+.touchMode header{padding-bottom:.7rem}
+.touchMode .mapPanel{width:min(46rem,100%)}
+.touchMode .mapFlex{grid-template-columns:minmax(0,37%) 1fr;gap:1rem}
+.touchMode #plan{width:100%;height:auto}
+.touchMode .subtle{font-size:.92rem}
+#stick,.pedals,.act{position:absolute;pointer-events:auto;bottom:var(--sb)}
+#stick{width:var(--pad);height:var(--pad);left:var(--sl);border-radius:50%;background:#0819298f;box-shadow:inset 0 0 0 2px #ffffff69,0 4px 16px #05152530;touch-action:none}
+#stick>*{pointer-events:none;position:absolute;top:50%;left:50%;translate:-50% -50%;font:900 1.05rem Arial}
+#stick span:first-child{top:12%}#stick span:nth-child(2){left:12%}#stick span:nth-child(3){left:88%}#stick span:nth-child(4){top:88%}
+#stick i{height:45%;width:45%;border-radius:50%;background:linear-gradient(#faffffe6,#c6d1dce0);border:2px solid #ffffffbf;box-shadow:0 .24rem .58rem #0007}
+#stick.held i{background:var(--gold);border-color:#ffefb9}
+.act,.pedals{right:var(--sr);display:flex;gap:9px;align-items:center}
+#touch button{font-size:1.15rem;line-height:1.12;font-weight:750;border-radius:16px;background:#102033d9;border:1px solid #fffa;box-shadow:0 3px 9px #0b122c30;touch-action:none;min-width:46px;min-height:43px}
+.pedals button{height:calc(var(--pad)*.56);width:calc(var(--pad)*.52);border-radius:22px!important}
+#touch [data-key="KeyW"]{background:var(--gold);font-size:1.28rem;color:#172133;border:1px solid #fff0ac}
+#touch .held,#touch button:active{transform:scale(.93);filter:brightness(.81);border-color:var(--gold)}
+.act{bottom:calc(var(--sb) + var(--pad)*.56 + 11px)}
+.act button{height:calc(var(--pad)*.36);width:calc(var(--pad)*.52)}
+#touch [data-do="KeyR"]{width:var(--pad)}
+#touch [data-do="KeyF"].ready{color:var(--gold);border:2px solid var(--gold)}
+@media (max-aspect-ratio: 1/1){
+ :root{font-size:clamp(12px,3.65vw,18px)}
+ #home{background:linear-gradient(#081c38a1,transparent 40%,transparent 59%,#091628c9 88%,#091624f3)}
+ #brand,.touchMode #brand{top:var(--st);height:var(--ctl,41px);left:var(--sl);font-size:.91rem;letter-spacing:.07em;gap:.6rem}
+ #intro,.touchMode #intro{top:0;left:0;width:100%;height:100%;text-align:center;pointer-events:none;padding-top:calc(var(--st) + var(--ctl,41px) + 4vh)}
+ h1,.touchMode h1{font-size:min(16.5vw,8.8vh);transform-origin:50% 50%}
+ .english,.touchMode .english{font-size:min(3vw,1.58vh);margin:.4rem 0 0}
+ nav,.touchMode nav{pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 6.7vh);width:min(76vw,340px);gap:clamp(6px,1.2vh,12px)}
+ .slab,.touchMode .slab{height:clamp(40px,6vh,58px);width:100%;font-size:1.2rem}
+ #foot,.touchMode #foot{left:50%;transform:translateX(-50%);width:100%;justify-content:center;font-size:1rem;bottom:var(--sb);gap:1.85rem}
+ .touchMode #loc{top:calc(var(--st) + 2px);font-size:1rem;height:36px}
+ .touchMode #status{font-size:1.23rem}
+ .touchMode #banner{max-width:88%;width:max-content;top:auto;bottom:calc(var(--sb) + var(--pad) + 21px)}
+ .touchMode #dash{left:auto;right:var(--sr);transform:none;bottom:calc(var(--sb) + var(--pad) + 77px)}
+ .touchMode .mapFlex{grid-template-columns:1fr;gap:.15rem}
+ .touchMode #plan{margin:auto;width:min(35vw,18vh);height:auto}
+ .touchMode .mapFlex>div>p{margin:.44em 0}
+ .touchMode .mapFlex .spot{min-height:42px}
+ .touchMode .tag{font-size:.77rem}
+ .touchMode #tools{gap:4px}
+ .touchMode #travel,.touchMode #loc i{display:none}
+}
+@media(max-width:365px){
+ .touchMode #tools{gap:3px}.touchMode #brand .tag{display:none}
+ .touchMode #tools button{width:37px;height:37px}
+ .touchMode #loc{gap:.2rem;padding:0 .46rem;font-size:.93rem}
+}
+@media(max-height:410px) and (orientation:landscape){
+ .touchMode #intro{top:15.5%}.touchMode h1{font-size:12.8vh}.touchMode .english{margin:.34rem 0 1rem}
+ .touchMode #brand{top:var(--st)}.touchMode #foot{bottom:calc(var(--sb) - 4px)}
+ .touchMode #foot button{min-height:30px}.touchMode .slab{height:clamp(33px,10.8vh,45px)}
+ .touchMode header small{display:none}.touchMode h2{font-size:1.55rem}
+ .touchMode #plan{width:auto;max-width:100%;max-height:49vh}
+ .touchMode .spot{padding:.45rem .66rem;min-height:32px}
+ .touchMode .mapFlex .subtle,.touchMode .mapFlex div>p{display:none}
+ .touchMode header{padding-bottom:.4rem}.touchMode #body{margin:.46rem 0 .68rem}
+ .touchMode .opt{min-height:32px;margin:.34rem 0;padding:.32rem .7rem}
+ .touchMode .mapPanel{width:min(40rem,100%)}
+ .touchMode article{padding:.81rem 1.1rem}
+}
+@media (max-aspect-ratio:1/1) and (max-width:550px){
+ .touchMode #brand .tag{display:none}
+ .touchMode #intro{padding-top:calc(var(--st) + var(--ctl) + 2.4vh)}
+}
+@media (max-aspect-ratio:1/1) and (max-height:715px){
+ .touchMode nav{gap:5px;bottom:calc(var(--sb) + 6.3vh)}
+ .touchMode .slab{height:clamp(36px,5.85vh,43px)}
+ .touchMode #intro{padding-top:calc(var(--st) + var(--ctl) + 1.1vh)}
+ .touchMode h1{font-size:7.5vh}
+ .touchMode .english{display:none}
+}
+/* A phone with the address and tab bars expanded can have under 250px of height. */
+@media (max-height:290px) and (orientation:landscape){
+ .touchMode{--ctl:35px;--pad:clamp(98px,40vh,112px);--radar:clamp(54px,25vh,69px)}
+ .touchMode .english,.touchMode .tag{display:none}
+ .touchMode #intro{top:calc(var(--st) + 22px)}
+ .touchMode h1{font-size:clamp(25px,13.5vh,39px);margin-bottom:5px}
+ .touchMode nav{gap:4px}
+ .touchMode .slab{height:clamp(32px,15vh,39px);width:min(17rem,43vw)}
+ .touchMode #foot{right:var(--sr);left:auto;gap:7px;bottom:var(--sb);background:#101c29c9;border-radius:10px;padding:1px 9px;font-size:1rem}
+ .touchMode #foot button{min-height:34px}
+ .touchMode #loc{font-size:1rem;height:32px}
+ .touchMode #mini,.touchMode #north{left:calc(var(--sl) + 10.5rem);top:calc(var(--st) + 3px)}
+ .touchMode #north{left:calc(var(--sl) + 10.5rem + var(--radar)*.5)}
+ .touchMode #status{top:calc(var(--st) + var(--ctl) + 4px);padding:.23rem .48rem}
+ .touchMode #status small{display:none}
+ .touchMode #banner{top:auto;bottom:calc(var(--sb) + 43px);max-width:45%;padding:.32rem .48rem}
+ .touchMode #dash{padding:.18rem .72rem .44rem}
+ .touchMode #dash strong{font-size:1.52rem}
+ .touchMode .act{bottom:calc(var(--sb) + var(--pad)*.56 + 6px)}
+}
+@media (max-height:290px) and (max-width:520px) and (orientation:landscape){
+ .touchMode #foot{flex-direction:column;align-items:flex-start;gap:1px}
+ .touchMode #travel,.touchMode #loc i{display:none}
+ .touchMode #mini{left:calc(var(--sl) + 7rem)}
+ .touchMode #north{left:calc(var(--sl) + 7rem + var(--radar)*.5)}
+}
 </style></head>
 <body>
 <svg id="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<symbol id="i-drive" viewBox="0 0 24 24"><path d="M3 17H2v-5l2-2 2-5h12l2 5 2 2v5h-2v2h-3v-2H6v2H3z M4 10h16M6 14h2m8 0h2"/></symbol>
+<symbol id="i-drive" viewBox="0 0 24 24"><circle cx="5" cy="17.5" r="3"/><circle cx="19" cy="17.5" r="3"/><path d="M2 12a6 6 0 0 1 9 4h3l3.5-6 1.5 7.5M14 4h3l.5 6m-12-2h5m-2.5 0v3M18 7h2"/></symbol>
 <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m5 13 2-4 4-1 5 5 4-1m-9-4-1 7 5 2 2 5m-7-7-2 4-4 2"/></symbol>
 <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><path d="M10 1.5h4m-2 0V4m7 3 2-2m-9 8 3-4"/></symbol>
 <symbol id="i-map" viewBox="0 0 24 24"><path d="m2 5 7-2 6 2 7-2v16l-7 2-6-2-7 2zm7-2v16m6 2V5"/></symbol>
@@ -132,12 +255,12 @@ footer button{flex:1;height:2.88rem;letter-spacing:.04em;font-size:1rem}
 <canvas id="screen" aria-label="宣化古城 3D 漫游"></canvas>
 <div id="loading"><span class="chev"></span><strong>宣化漫游</strong><small id="loadingText">正在布置古城街景…</small></div>
 <section id="home" hidden>
- <div id="brand"><span class="chev"></span>张家口 · 宣化区<span class="tag">3D　1.1</span></div>
+ <div id="brand"><span class="chev"></span>张家口 · 宣化区<span class="tag">3D　1.2 · 电动车版</span></div>
  <div id="intro">
  <h1>宣化<span>漫游</span></h1>
  <div class="english">XUANHUA <b>//</b> OLD TOWN</div>
  <nav>
-  <button class="slab sun" id="drive"><svg><use href="#i-drive"/></svg><span>驾车出发</span><svg><use href="#i-next"/></svg></button>
+  <button class="slab sun" id="drive"><svg><use href="#i-drive"/></svg><span>骑行出发</span><svg><use href="#i-next"/></svg></button>
   <button class="slab" id="walk"><svg><use href="#i-walk"/></svg><span>步行探索</span><svg><use href="#i-next"/></svg></button>
   <button class="slab" id="race"><svg><use href="#i-timer"/></svg><span>穿城计时赛</span><svg><use href="#i-next"/></svg></button>
  </nav>
@@ -146,13 +269,16 @@ footer button{flex:1;height:2.88rem;letter-spacing:.04em;font-size:1rem}
 </section>
 <section id="hud" hidden>
  <div id="loc"><svg><use href="#i-pin"/></svg><b id="area"></b><i></i><span id="travel"></span></div>
- <canvas id="mini" width="408" height="408" title="打开地图（M）"></canvas><span id="north">N</span>
+ <canvas id="mini" aria-label="小地图" width="408" height="408" title="打开地图（M）"></canvas><span id="north">N</span>
  <div id="status"><small id="taskTitle"></small><div id="target"></div></div>
  <div id="marker"><div id="markTxt"></div><i></i></div>
  <div id="dash"><em id="gear"></em><strong id="kph"></strong><small>KM/H</small><span><i id="rev"></i></span></div>
  <div id="keys"></div><div id="banner"></div><div id="countdown"></div>
- <div id="touch"><div class="dpad"><button data-key="KeyW">▲</button><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div>
- <div class="act"><button data-do="KeyE">上下车</button><button data-do="KeyF">拍照</button><button data-key="Space">刹车</button></div></div>
+ <div id="touch">
+  <div id="stick" role="group" aria-label="方向摇杆，向下倒车"><span>▲</span><span>◀</span><span>▶</span><span>▼</span><i></i></div>
+  <div class="act"><button id="rideTouch" data-do="KeyE">下车</button><button data-do="KeyF">拍照</button><button data-do="KeyR" hidden>回到路标</button></div>
+  <div class="pedals"><button id="brakeTouch" data-key="Space">刹车</button><button id="goTouch" data-key="KeyW">加速</button></div>
+ </div>
 </section>
 <div id="tools" hidden>
  <button id="map" title="全城地图（M）" aria-label="地图"><svg><use href="#i-map"/></svg></button>
@@ -165,7 +291,7 @@ footer button{flex:1;height:2.88rem;letter-spacing:.04em;font-size:1rem}
 <header><div><small id="sublabel"></small><h2 id="heading"></h2></div><button id="close" aria-label="关闭"><svg><use href="#i-x"/></svg></button></header>
 <div id="body"></div><footer id="buttons"></footer></article></div>
 <div id="flash" hidden></div>
-<div id="rotate">请横屏游玩</div>
+
 <script>/*
 The MIT License
 
@@ -219,10 +345,13 @@ function cyl(g,x,y,z,a,b,h,c,n=12){
  const m=add(g,cyls.get(k),c,x,y,z);m.scale.y=h;return m
 }
 function texture(w,h,fn){
- const c=document.createElement('canvas');c.width=w;c.height=h
- fn(c.getContext('2d'),w,h)
+ const c=document.createElement('canvas')
+ const ratio=window.compactScene?Math.min(1,512/Math.max(w,h)):1
+ c.width=Math.ceil(w*ratio);c.height=Math.ceil(h*ratio)
+ const ctx=c.getContext('2d');ctx.scale(c.width/w,c.height/h)
+ fn(ctx,w,h)
  const t=new T.CanvasTexture(c)
- t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
+ t.colorSpace=T.SRGBColorSpace;t.anisotropy=window.compactScene?2:4
  return t
 }
 function sign(g,text,x,y,z,w,h,fg='#fff4d4',bg='#173c42',ry=0){
@@ -323,7 +452,13 @@ window.loadSurfaces=async()=>{
     const img=new Image()
     img.src=url
     await img.decode()
-    const t=new T.Texture(img)
+    let data=img
+    if(window.compactScene && img.width>512){
+      data=document.createElement('canvas')
+      data.width=key==='day'?1280:512;data.height=Math.round(data.width*img.height/img.width)
+      data.getContext('2d').drawImage(img,0,0,data.width,data.height)
+    }
+    const t=new T.Texture(data)
     if(!key.endsWith('nor_gl')&&!key.endsWith('Rough'))t.colorSpace=T.SRGBColorSpace
     t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=key==='day'?1:6
     t.needsUpdate=true;textures[key]=t
@@ -339,7 +474,7 @@ function stone(name,color,roughness,amt){
 }
 function atmosphere(scene){
  const sky=textures.day
- if(sky){
+ if(sky&&!window.compactScene){
    // A separate reflection sampler lets the window glass reflect the sky, even indoors.
    const reflection=sky.clone()
    reflection.mapping=T.EquirectangularReflectionMapping;reflection.needsUpdate=true
@@ -385,11 +520,11 @@ function atmosphere(scene){
  }
  const hemi=new T.HemisphereLight(0xe1edff,0xd3c4b5,1.54),sun=new T.DirectionalLight(0xfff3df,2.71)
  scene.add(sun,hemi,sun.target);sun.castShadow=true
- sun.shadow.mapSize.set(3072,3072)
+ sun.shadow.mapSize.setScalar(window.compactScene?1024:3072)
  Object.assign(sun.shadow.camera,{left:-61,right:61,bottom:-61,top:61,near:.5,far:400})
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.000132;sun.shadow.normalBias=.0285
  const dir=new T.Vector3(83,121,86)
- scene.fog=new T.Fog(0xcdd7df,38,310)
+ scene.fog=new T.Fog(0xcdd7df,38,window.compactScene?220:310)
  let cx=-2000,cz=-2000
  function follow(cam,target){
    backdrop.position.copy(cam.position)
@@ -514,21 +649,32 @@ function light(g,x,z,angle,solid){
  }
  groundShade(g,x,z,1.2,1.2);solid(x,z,.31,.31,3,'light')
 }
+// Fine-grained granite. A 1.98 m pitch leaves 1.26 m clear between two spheres.
+const granite=texture(256,256,(c,w,h)=>{
+ const rng=rand(1457),img=c.createImageData(w,h)
+ for(let k=0;k<img.data.length;k+=4){
+   const v=179+Math.round(54*rng()-27-(rng()<.035?58:0))
+   img.data.set([v+5,v+3,v,255],k)
+ }
+ c.putImageData(img,0,0)
+})
+granite.wrapS=granite.wrapT=T.RepeatWrapping
+granite.repeat.set(2,1)
+const ballMat=new T.MeshStandardMaterial({map:granite,roughness:.61})
+const ballShape=new T.SphereGeometry(.36,28,18)
 function stoneBall(g,x,z,solid){
- cyl(g,x,.074,z,.28,.34,.12,0x737475)
- const m=add(g,sphere,0xbcbab5,x,.38,z);m.scale.setScalar(.36)
- groundShade(g,x,z,1.46,1.46)
- solid(x,z,.6,.6,.72,'bollard')
+ cyl(g,x,.046,z,.306,.333,.09,0x858684,24)
+ cyl(g,x,.104,z,.257,.308,.036,0xa5a4a0,24)
+ add(g,ballShape,ballMat,x,.407,z)
+ groundShade(g,x,z,1.49,1.49)
+ solid(x,z,.72,.72,.767,'bollard')
 }
 function furnish(g,solid){
  for(let s of [-1,1]){
-  for(let z of [155.7,94.4,71.7])for(let j=0;j<4;j++)stoneBall(g,s*(6.5+2.09*j),z,solid)
+  for(let z of [155.7,94.4,71.7,-10])for(let j=0;j<8;j++)stoneBall(g,s*(.99+1.98*j),z,solid)
   for(let z of [162.9,201.2,-151,-191])for(let j=0;j<6;j++)stoneBall(g,s*(4.7+1.57*j),z,solid)
-  for(let z of [-14,-24]){
-    tree(g,s*6.78,z,6.8,1,solid,true)
-    tree(g,s*11.8,z+2,7.68,4,solid,true)
-  }
-  for(let z of [-57,-64])tree(g,s*9,z,7.6,2,solid)
+  tree(g,s*13.8,-14,7.3,1,solid,true)
+  tree(g,s*13.8,-66,7.3,2,solid,true)
   for(let [z,sign] of [[149,1],[114,1],[28,-1],[64,-1],[-135,1],[-76,-1],[-186,1],[212,-1]]){
    if(s!==sign)continue
    let x=9.02*s
@@ -897,6 +1043,7 @@ window.Street={tree,light,furnish,groundShade,jets,residents}
         elbow.rotation.x=jump?.62:.31+.11*a+.69*b*a+.13*v;
       }
     };
+    if(hero)r.bones={hips,body,head,arms,legs};
     r.pose(0,0);
     return r;
   };
@@ -1295,6 +1442,160 @@ window.Street={tree,light,furnish,groundShade,jets,residents}
 })();
 
 ;
+;(()=>{
+'use strict'
+window.makeEBike=function(){
+ const T=THREE,PI=Math.PI,{group,box,cyl}=G; const add=(g,geo,col,x=0,y=0,z=0)=>G.add(g,geo,col,x,y,z)
+ const root=new T.Group(),chassis=group(root),fixed=group(chassis),fork=group(chassis,0,0,-.6),front=group(fork),rider=makePerson(0)
+ root.name='电动车';root.rider=rider;chassis.add(rider)
+ const {hips,head,body,arms,legs}=rider.bones
+ const paint=new T.MeshPhysicalMaterial({color:0x06cabb,clearcoat:1,metalness:.21,roughness:.23})
+ const white=new T.MeshPhysicalMaterial({color:0xfff7df,roughness:.25,clearcoat:.82})
+ const dark=0x101d29,black=0x161920,seat=0x48352d,tan=0xd99154,orange=0xff6421,cream=0xffedcb
+ const silver=new T.MeshStandardMaterial({color:0xcbdae2,roughness:.29,metalness:.51})
+ const light=c=>new T.MeshBasicMaterial({color:c})
+ const red=new T.MeshBasicMaterial({color:0xff3140,side:T.DoubleSide}),bulb=light(0xfffeea),amber=light(0xffae17)
+ function bar(g,a,b,r,col){
+  let v=new T.Vector3(...b).sub(new T.Vector3(...a)),m=cyl(g,0,0,0,r,r,v.length(),col,10)
+  m.position.set(...a).addScaledVector(v,.5)
+  m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return m
+ }
+ function round(g,x,y,z,w,h,d,col){
+  let a=add(g,new T.SphereGeometry(1,24,14),col,x,y,z);a.scale.set(w/2,h/2,d/2);return a
+ }
+ const sp=(a,p)=>Math.sign(a)*Math.abs(a)**p
+ function shell(g,rows,col,p=.68){
+  let verts=[],idx=[],n=32
+  for(let [j,[y,z,w,d]] of rows.entries()){
+   for(let i=0;i<n;i++){
+    let a=i*2*PI/n;verts.push(w*.5*sp(Math.cos(a),p),y,z+d*.5*sp(Math.sin(a),p))
+    if(j){let A=(j-1)*n+i,B=(j-1)*n+(i+1)%n;idx.push(A,A+n,B+n,A,B+n,B)}
+   }
+  }
+  for(let i=1,t=(rows.length-1)*n;i<n-1;i++)idx.push(0,i,i+1,t,t+i+1,t+i)
+  let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(idx);geo.computeVertexNormals()
+  return add(g,geo,col)
+ }
+ // Powder-coated steel frame, step-through deck, skirt and saddle.
+ box(fixed,0,.169,-.047,.39,.092,.68,dark)
+ box(fixed,0,.216,-.053,.389,.011,.65,black)
+ for(let i=-5;i<=5;i++)box(fixed,.031*i,.224,-.046,.008,.006,.614,0x3f4650)
+ shell(fixed,[[.161,.178,.28,.256],[.246,.224,.325,.341],[.402,.301,.406,.565],[.511,.39,.425,.808],[.629,.399,.441,.847],[.69,.399,.371,.742]],paint)
+ shell(fixed,[[.675,.396,.365,.722],[.708,.396,.394,.759],[.726,.396,.39,.754]],dark)
+ shell(fixed,[[.706,.396,.371,.733],[.737,.396,.386,.747],[.768,.396,.355,.708],[.788,.42,.281,.619]],seat)
+ shell(fixed,[[.746,.396,.388,.749],[.753,.396,.387,.748]],tan)
+ shell(fixed,[[.16,-.376,.283,.161],[.232,-.392,.333,.165],[.48,-.498,.367,.178],[.717,-.505,.339,.18],[.83,-.463,.226,.145]],paint)
+ shell(fixed,[[.736,-.446,.181,.126],[.929,-.411,.156,.137],[1.018,-.403,.131,.115]],dark)
+ for(let s of [-1,1]){
+  box(fixed,s*.197,.183,-.043,.016,.056,.642,paint)
+  box(fixed,s*.202,.185,-.043,.011,.009,.602,cream)
+  bar(fixed,[s*.103,.25,.609],[s*.146,.207,.12],.038,dark)
+  bar(fixed,[s*.125,.25,.611],[s*.174,.526,.52],.026,silver)
+  for(let j=0;j<8;j++)bar(fixed,[s*.125+.004*j,.277+.022*j,.602-.007*j],[s*.13+.004*j,.285+.022*j,.599-.007*j],.031,dark)
+  bar(fixed,[s*.146,.654,.594],[s*.143,.723,.828],.014,silver)
+  bar(fixed,[s*.141,.723,.828],[s*.10,.724,.876],.014,silver)
+  bar(fixed,[s*.208,.51,.26],[s*.213,.565,.602],.009,cream)
+  bar(fixed,[s*.21,.519,.292],[s*.215,.561,.537],.004,silver)
+  box(fixed,s*.129,.576,.822,.037,.041,.019,amber)
+ }
+ bar(fixed,[-.1,.724,.876],[.1,.724,.876],.014,silver)
+ box(fixed,0,.588,.819,.204,.089,.023,0x6d1822)
+ box(fixed,0,.591,.834,.19,.052,.012,red)
+ box(fixed,0,.598,.843,.155,.01,.006,light(0xffb59c))
+ box(fixed,0,.43,.864,.244,.143,.02,dark)
+ G.sign(fixed,'宣化',0,.43,.876,.235,.131,'#075d56','#fffee8')
+ for(let s of [-1,1])bar(fixed,[.07*s,.526,.763],[s*.07,.46,.864],.013,dark)
+ // Fork, headlight and grips.
+ for(let s of [-1,1]){
+  bar(front,[s*.085,.25,0],[s*.081,.659,.124],.025,silver)
+  bar(front,[s*.085,.25,0],[s*.083,.438,.057],.032,dark)
+  bar(front,[s*.081,1.065,.165],[s*.34,1.078,.286],.014,silver)
+  bar(front,[s*.226,1.074,.234],[s*.351,1.078,.291],.022,black)
+  bar(front,[s*.187,1.066,.206],[s*.28,1.238,.145],.009,silver)
+  round(front,s*.301,1.245,.141,.142,.088,.046,dark)
+  round(front,s*.301,1.245,.151,.128,.077,.034,silver)
+  round(front,s*.124,1.021,.112,.053,.034,.08,amber)
+  bar(front,[s*.21,1.062,.225],[s*.329,1.055,.208],.008,silver)
+ }
+ shell(front,[[.953,.183,.133,.143],[1.042,.169,.29,.205],[1.12,.161,.241,.188],[1.147,.166,.111,.113]],paint)
+ bar(front,[0,1.067,.058],[0,1.067,.116],.087,silver)
+ bar(front,[0,1.067,.047],[0,1.067,.06],.072,bulb)
+ box(front,0,1.119,.231,.093,.052,.024,dark,0,0,-.54)
+ box(front,0,1.133,.247,.073,.029,.004,light(0x75e8ed),0,0,-.54)
+ // Open basket.
+ box(front,0,.641,-.154,.341,.023,.222,dark)
+ for(let s of [-1,1]){
+   for(let j=0;j<=4;j++)bar(front,[s*.16,.64,-.254+j*.053],[s*.20,.854,-.287+j*.068],.005,dark)
+   for(let j=0;j<=8;j++)bar(front,[-.165+.041*j,.64,-.153+s*.1],[-.2+.05*j,.854,-.151+s*.137],.005,dark)
+   for(let y of [.743,.854]){
+    let w=y>.8?.202:.183,d=y>.8?.137:.12
+    box(front,0,y,-.151+s*d,w*2,.014,.014,dark)
+    box(front,s*w,y,-.151,.014,.014,d*2,dark)
+   }
+ }
+ let wheels=[]
+ for(let [holder,z] of [[front,0],[fixed,.61]]){
+   let groupParent=holder===front?fork:chassis
+   const spin=group(groupParent,0,.25,z);wheels.push(spin)
+   function tor(rad,tube,col,x=0){return add(spin,new T.TorusGeometry(rad,tube,10,48),col,x).rotation.y=PI/2}
+   tor(.198,.052,black);tor(.146,.015,silver)
+   bar(spin,[-.066,0,0],[.066,0,0],.074,dark)
+   for(let s of [-1,1]){
+    tor(.188,.004,0x70757c,s*.051)
+    bar(spin,[s*.066,0,0],[s*.072,0,0],.048,silver)
+    for(let j=0;j<7;j++){
+      let a=j*2*PI/7
+      bar(spin,[s*.045,.05*Math.cos(a),.05*Math.sin(a)],[s*.018,.15*Math.cos(a+.3),.15*Math.sin(a+.3)],.011,silver)
+    }
+   }
+   let mud=add(holder,new T.TorusGeometry(.277,.017,9,36,PI*.93),holder===front?paint:black,0,.25,z)
+   mud.rotation.set(0,PI/2,.035*PI,'YXZ');mud.scale.z=4.6
+ }
+ // Helmet follows the character's head joint. Correct the stylized head scale before adding shell.
+ const helm=group(head,0,.104,.007)
+ helm.scale.set(1/.683,1/.84,1/.776)
+ const dome=(lo,hi,m,rad)=>{let h=add(helm,new T.SphereGeometry(rad,36,18,0,PI*2,lo,hi-lo),m);h.scale.set(1,1.13,1.145)}
+ dome(0,1.699,white,.138);dome(1.275,1.395,orange,.139);dome(1.685,1.79,dark,.138)
+ round(helm,0,.005,-.122,.251,.023,.136,dark)
+ for(let s of [-1,1]){
+   round(helm,s*.105,-.029,.022,.046,.089,.128,white)
+   round(helm,s*.124,-.026,.011,.018,.033,.033,silver)
+   bar(helm,[s*.092,-.039,.009],[s*.046,-.13,-.061],.009,dark)
+ }
+ bar(helm,[-.047,-.13,-.061],[.047,-.13,-.061],.009,dark)
+ for(let a of [-.055,0,.055])round(helm,a,.062,.144-a*a*2.8,.027,.013,.012,dark)
+ for(let o of [front,fixed,...wheels,rider])G.batch(o,true)
+ root.drive=(roll=0,steer=0,braking=false,v=4,time=0)=>{
+  let a=T.MathUtils.clamp(steer,-.48,.48)
+  let lean=T.MathUtils.clamp(Math.atan(v*Math.abs(v)*Math.tan(a)/12),-.29,.29)
+  chassis.rotation.z=lean;fork.rotation.y=a
+  wheels.forEach(w=>w.rotation.x=-roll)
+  red.color.set(braking?0xff9282:0xff1e2c)
+  hips.position.set(0,.866,.224)
+  body.rotation.set(-.192-(braking?.028:0)-.004*Math.sin(time*7),a*.88,lean*.12)
+  head.rotation.set(.18,a*.56+.025*Math.sin(time*1.8),-lean*.5)
+  for(let {leg,shin,foot} of legs){
+   const drop=.866-.224-.103,fw=.353
+   const k=Math.acos((drop*drop+fw*fw-.416**2-.402**2)/(2*.416*.402))
+   const h=Math.atan2(fw,drop)+Math.atan2(.402*Math.sin(k),.416+.402*Math.cos(k))
+   leg.rotation.x=h;shin.rotation.x=-k;foot.rotation.x=k-h
+  }
+  for(let {arm,elbow,s} of arms){
+   // Compute each grip in shoulder space, then solve the two-link chain in its tilted vertical plane.
+   const target=new T.Vector3(.29*s,1.076,.263).applyAxisAngle(new T.Vector3(0,1,0),a).add(fork.position)
+   target.sub(hips.position).applyQuaternion(body.quaternion.clone().invert()).sub(arm.position)
+   let z=Math.atan2(target.x,-target.y),drop=Math.hypot(target.x,target.y),fw=-target.z
+   const k=Math.acos(T.MathUtils.clamp((target.lengthSq()-.269**2-.321**2)/(2*.269*.321),-1,1))
+   const h=Math.atan2(fw,drop)-Math.atan2(.321*Math.sin(k),.269+.321*Math.cos(k))
+   arm.rotation.set(h,0,z,'ZXY');elbow.rotation.set(k,0,0)
+  }
+ }
+ root.drive(0,0,false,0)
+ return root
+}
+})()
+
+;
 // 南大街 · 以宣化老商号与地方风物为灵感的街景。模型在自己的局部坐标里朝 +Z。
 ;(() => {
   'use strict'
@@ -1333,8 +1634,9 @@ window.Street={tree,light,furnish,groundShade,jets,residents}
   function paint(key,w,h,draw,glow=0){
     if(cache.has(key))return cache.get(key)
     const c=document.createElement('canvas')
-    c.width=w;c.height=h
-    const ctx=c.getContext('2d')
+    const scale=window.compactScene?Math.min(.75,448/Math.max(w,h)):1
+    c.width=Math.ceil(w*scale);c.height=Math.ceil(h*scale)
+    const ctx=c.getContext('2d');ctx.scale(c.width/w,c.height/h)
     const rect=(x,y,a,b,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,a,b)}
     const grad=(a,b,c,d,top,bottom)=>{const g=ctx.createLinearGradient(a,b,c,d);g.addColorStop(0,top);g.addColorStop(1,bottom);return g}
     draw(rect,grad,ctx)
@@ -2993,6 +3295,94 @@ window.Street={tree,light,furnish,groundShade,jets,residents}
 
 ;
 ;(()=>{
+const T=THREE, {add,box,group,cyl,texture}=G, pi=Math.PI, tau=2*pi
+// Keep pavement, guardrail, road markings and the collision surface concentric.
+window.makeDrumIsland=function(parent,solid,stone,asphalt){
+ const island={x:0,z:-40,inner:19,outer:27}
+ const {inner,outer}=island
+ const road=group(parent,0,0,island.z), iron=0x29363b, cap=0xb5935e, ivory=0xfff6e0
+ road.name='鼓楼环岛'
+ solid(0,island.z,2*inner,2*inner,1.17,'island')
+ function annulus(a,b,y,mat,offset=0,length=tau,count=160){
+    const shape=new T.RingGeometry(a,b,count,1,offset,length)
+    const uv=shape.attributes.uv,v=shape.attributes.position
+    for(let j=0;j<uv.count;j++)uv.setXY(j,v.getX(j)/4.4,v.getY(j)/4.4)
+    const m=add(road,shape,mat,0,y,0);m.rotation.x=-pi/2
+ }
+ const neutral=0xa6a6a1
+ annulus(inner-.2,outer,.018,asphalt)
+ annulus(.02,inner,.135,stone)
+ annulus(inner+.29,inner+.43,.032,0xf3bf47)
+ for(let j=0;j<4;j++){
+   annulus(outer-.39,outer-.25,.03,ivory,j*pi/2+.30,pi/2-.60,48)
+ }
+ // Recessed joints in the stone curb and a dark painted fence with gold finials.
+ for(let j=0;j<144;j++){
+   let a=tau*j/144
+   let kerb=group(road,Math.sin(a)*18.84,0,Math.cos(a)*18.84,a)
+   box(kerb,0,.086,0,.809,.175,.31,j%4?neutral:0x9f9f9a)
+ }
+ const postCap=new T.SphereGeometry(.063,10,6)
+ for(let j=0;j<64;j++){
+   const a=tau*j/64,r=18.54
+   let f=group(road,r*Math.sin(a),0,r*Math.cos(a),a)
+   box(f,0,.662,0,.104,1.07,.104,iron)
+   box(f,0,.215,0,.177,.188,.177,iron)
+   box(f,0,1.16,0,.15,.048,.15,cap)
+   add(f,postCap,cap,0,1.245,0)
+   let rail=group(f,0,0,0,pi/64),size=2*r*Math.sin(pi/64)
+   for(const y of [.315,.89,1.072])box(rail,size/2,y,0,size,.044,.045,iron)
+   for(let k=1;k<10;k++){
+     const x=k*size/10
+     box(rail,x,.69,0,.023,.761,.023,iron)
+     if(k%2)box(rail,x,.98,0,.091,.091,.031,cap,0,pi/4)
+   }
+ }
+ // Tangential arrows point from south to east at the south entrance, then north.
+ const outline=[[-1.93,-.15],[.25,-.15],[.25,-.62],[1.66,0],[.25,.62],[.25,.15],[-1.93,.15]]
+ const path=new T.Shape(outline.map(([x,y])=>new T.Vector2(x,y)))
+ const arrow=new T.ShapeGeometry(path)
+ for(let i=0;i<12;i++){
+   const a=(i+.5)*tau/12,m=add(road,arrow,ivory,23*Math.sin(a),.038,23*Math.cos(a));m.rotation.set(-pi/2,a,0,'YXZ')
+   for(let j=0;j<3;j++){
+     const ang=a+tau*j/36
+     annulus(21.14,21.26,.033,ivory,ang,.08,6)
+   }
+ }
+ // Cycle tracks join the ends of the stone-paved streets; the cross street joins the outer arc.
+ for(const s of [-1,1]){
+   for(const k of [-1,1]){
+     box(road,29.85*s,.015,k*6.33,7.2,.016,.118,ivory)
+     box(road,k*6.33,.015,27.85*s,.118,.016,3.22,ivory)
+   }
+   for(let i=-5;i<=5;i++)box(road,30*s,.019,i*.96,2.52,.015,.47,ivory)
+ }
+ // Reflective blue roundabout signs, with the poles on the pavement, outside the lane.
+ const face=texture(256,256,(c,w,h)=>{
+   c.translate(128,128);c.fillStyle='#fafcff';c.beginPath();c.arc(0,0,127,0,tau);c.fill()
+   c.fillStyle='#1167b2';c.beginPath();c.arc(0,0,119,0,tau);c.fill()
+   for(let k=0;k<3;k++){
+     c.rotate(tau/3)
+     c.strokeStyle='white';c.lineWidth=16;c.beginPath();c.arc(0,0,73,-.10,-1.52,true);c.stroke()
+     c.beginPath();c.moveTo(-31,-76);c.lineTo(16,-100);c.lineTo(5,-52);c.closePath();c.fillStyle='white';c.fill()
+   }
+ })
+ const decal=new T.MeshBasicMaterial({map:face})
+ for(let j=0;j<4;j++){
+   let a=j*pi/2,x=8.85*Math.cos(a)+27.5*Math.sin(a),z=27.5*Math.cos(a)-8.85*Math.sin(a)
+   const sign=group(road,x,0,z,a)
+   cyl(sign,0,1.63,0,.048,.061,3.23,0x939c9f,12)
+   cyl(sign,0,.22,0,.095,.12,.42,0x606366,10)
+   const back=cyl(sign,0,3.05,0,.67,.67,.072,0x828c92,48);back.rotation.x=pi/2
+   add(sign,new T.CircleGeometry(.671,64),decal,0,3.05,.041)
+   solid(x,z+island.z,.22,.22,3.73,'roundaboutSign')
+ }
+ return island
+}
+})()
+
+;
+;(()=>{
 const T=THREE,{group,box,cyl,sign,add,mat,texture,batch,rand,clamp}=G
 const pi=Math.PI,half=pi/2,random=rand(8276),pick=a=>a[Math.floor(random()*a.length)]
 const plots=[[-243,-202],[-142,-69],[-11,67],[98,154],[205,242]]
@@ -3006,12 +3396,12 @@ function makeWorld(scene){
    for(let i=0;i<4;i++)uv.setXY(i,(uv.getX(i)*w+x-w/2)/rep,(uv.getY(i)*d-z-d/2)/rep)
    let mesh=add(g,geom,material,x,y,z);mesh.rotation.x=-half;mesh.receiveShadow=true;return mesh
  }
- function solid(x,z,w,d,h=16,type='block'){walls.push({x,z,w,d,h,type,l:x-w/2,r:x+w/2,t:z-d/2,b:z+d/2})}
+ function solid(x,z,w,d,h=16,type='block'){walls.push({x,z,w,d,h,type,radius:type==='island'||type==='bollard'?w/2:0,l:x-w/2,r:x+w/2,t:z-d/2,b:z+d/2})}
  function freeze(g,range=225){
    batch(g)
    g.updateMatrixWorld(true)
    const b=new T.Box3().setFromObject(g)
-   cells.push({g,x:(b.min.x+b.max.x)*.5,z:(b.min.z+b.max.z)*.5,range})
+   cells.push({g,x:(b.min.x+b.max.x)*.5,z:(b.min.z+b.max.z)*.5,range:window.compactScene?Math.min(range,215+(b.max.z-b.min.z)/2):range})
    return g
  }
  let floor=group(statics)
@@ -3022,6 +3412,7 @@ function makeWorld(scene){
  area(floor,0,-22,30,448,stone,0,3.6)
  area(floor,0,223.5,30,43,stone,0,4.55)
  for(const [_,z] of towers){
+   if(z===-40)continue
    area(floor,0,z,62,53,stone,.005,4.55)
    for(let s of [-1,1]){
      box(floor,s*20.75,.011,z,.25,.01,52,0x77736c)
@@ -3052,6 +3443,8 @@ function makeWorld(scene){
     box(floor,s*65.85,.03,z,.45,.09,len,0xe0d6c8)
    }
  }
+ const junction=group(statics)
+ const island=makeDrumIsland(junction,solid,stone,tar);freeze(junction,260)
  batch(floor,false,false)
  const fountain=Street.jets(scene)
  function tree(g,x,z,h,index){Street.tree(g,x,z,h,index,solid)}
@@ -3161,7 +3554,7 @@ function makeWorld(scene){
   for(let s of [-1,1])for(let k of [-1,1]){
    if(z!==180||k>0){
     tree(g,s*30,z+17*k,7.4,1);tree(g,s*37,z+17*k,6.8,3)
-    lamp(g,18.4*s,z+16*k)
+    if(z!==-40)lamp(g,18.4*s,z+16*k)
     if(z!==180)lamp(g,43*s,z+10*k,half)
    }
    if(z===180&&k>0)lamp(g,s*19.8,z+22*k)
@@ -3178,7 +3571,7 @@ function makeWorld(scene){
   }
   freeze(g,300)
  }
- return {env,walls,plots,towers,cells,statics,update(eye,target){
+ return {env,walls,plots,towers,cells,statics,island,update(eye,target){
    env.follow(eye,target);fountain(eye)
    for(let c of cells)c.g.visible=Math.abs(eye.position.z-c.z)<c.range
  }}
@@ -3192,17 +3585,25 @@ const T=THREE,{group,box,batch,texture,clamp,rand}=G,pi=Math.PI
 const points=[
  {name:'拱极楼',tag:'昌平门',x:0,z:205,range:18,view:[2.8,3.7,222,-1,10.1,180,53],line:'从南门启程，穿过拱形门洞就到了南大街。'},
  {name:'南大街',tag:'老城商街',x:0,z:118,range:25,view:[4.7,2.6,151,-6,3.9,111,68],line:'停下脚步，看看老字号的牌匾和街边的葡萄摊。'},
- {name:'镇朔楼',tag:'鼓楼',x:0,z:-13,range:22,view:[-5.2,3.25,4,1,11.9,-40,53],line:'绕到鼓楼背面，找一找「神京屏翰」四个字。'},
+ {name:'镇朔楼',tag:'鼓楼',x:0,z:-13,range:22,view:[-5.2,3.25,4,1,11.9,-40,53],line:'沿环岛绕到鼓楼背面，找一找「神京屏翰」四个字。'},
  {name:'清远楼',tag:'钟楼',x:0,z:-143,range:22,view:[3.9,3.1,-127,0,11.1,-172,52],line:'在清远楼下转个弯，四个方向的街道都能走通。'}
 ]
-const race=[[0,180,'拱极楼'],[0,119,'南大街'],[0,82,'路口右转'],[58,82,'路口左转'],[58,20,'东侧直道'],[58,-40,'路口左转'],[0,-40,'穿过镇朔楼'],[-58,-40,'路口右转'],[-58,-113,'西侧直道'],[-58,-172,'路口右转'],[0,-172,'清远楼终点']].map(([x,z,name],i)=>({x,z,name,range:i===0||i===6||i===10?5:10}))
+// Keep every chord on the paved annulus. The rider enters from the east and exits west.
+const maxSpeed=25/3.6
+const race=[
+ [0,180,'拱极楼',4],[0,82,'南大街右转',5.2],[58,82,'东街左转',5.7],[58,-40,'向左前往鼓楼',5.7],
+ [21.61,-47.87,'鼓楼东侧入环岛',3.9],[7.87,-61.61,'沿环岛向左',4.1],
+ [-7.87,-61.61,'鼓楼北侧',4.1],[-21.61,-47.87,'西侧出环岛',3.9],
+ [-58,-40,'西街右转',5.7],[-58,-172,'路口右转',5.7],[0,-172,'清远楼终点',4.2]
+].map(([x,z,name,range])=>({x,z,name,range}))
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
 const ease=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt))
 function storage(key,data){try{if(data!==undefined)localStorage.setItem('xhdrive1.'+key,JSON.stringify(data));else return JSON.parse(localStorage.getItem('xhdrive1.'+key))}catch{}}
 function makePlay(scene,w,camera,feedback){
  const rng=rand(39),traffic=[],peds=[],keys=new Set()
- const p=batch(makePerson(0),true),car=batch(makeCar(0x0dacb2,0),true)
+ const stick={x:0,y:0}
+ const p=batch(makePerson(0),true),car=makeEBike()
  const blob=texture(128,128,(c,w,h)=>{
   let g=c.createRadialGradient(64,64,3,64,64,64)
   g.addColorStop(0,'#160f19ce');g.addColorStop(.52,'#21182575');g.addColorStop(1,'#1d132000')
@@ -3214,7 +3615,8 @@ function makePlay(scene,w,camera,feedback){
  }
  scene.add(p,car)
  const footShade=shadow(p,1.45,1.02)
- shadow(car,3.45,6.5)
+ shadow(car,1.55,2.95)
+ for(let z of [-.60,.61])shadow(car,.51,.81).position.z=z
  for(let i=0;i<46;i++){
    const m=batch(makePerson(1+i%6),true,false)
    const activeShop=i>=34
@@ -3233,10 +3635,10 @@ function makePlay(scene,w,camera,feedback){
  }
  let mode='home',yaw=0,pitch=.057,orbitCooldown=0,zoom=1,walkAngle=0,walkRate=0,phase=0,vy=0,jump=0,time=0
  let vehicle=false,speed=0,steer=0,wheel=0,heading=0,evening=false,racing=false,index=0,elapsed=0,startTimer=0
- let targetId=0,manual=false,completed=0,announced=-1
+ let zone='',targetId=0,manual=false,completed=0,announced=-1
  const album={},data=storage('album')
  for(const id of [0,1,2,3])if(typeof data?.[id]==='string'&&/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(data[id]))album[id]=data[id]
- let best=Number(storage('record'))||0
+ let best=Number(storage('ebikeRecord'))||0
  const pin=group(scene),gold=new T.MeshBasicMaterial({color:0xffb929,side:T.DoubleSide}),teal=new T.MeshBasicMaterial({color:0x28f5ca,side:T.DoubleSide})
  for(let i=0;i<2;i++){
   const circle=new T.Mesh(new T.RingGeometry(1.99+i*.38,2.14+i*.32,64),i?teal:gold)
@@ -3263,44 +3665,45 @@ function makePlay(scene,w,camera,feedback){
  function changeMode(v){mode=v;keys.clear();feedback('screen',v)}
  function pose(x,z,a=0){
    speed=0;vy=0;jump=0;walkRate=0;steer=0;bump=0;heading=a;yaw=a;pitch=.042;zoom=1;orbitCooldown=0
-   car.position.set(x,.014,z);car.rotation.y=a;car.drive(wheel,0,false)
-   p.position.set(x-1.9*Math.cos(a),.016,z+1.9*Math.sin(a));p.rotation.y=walkAngle=a;p.visible=!vehicle
+   car.position.set(x,.014,z);car.rotation.y=a;car.rider.visible=vehicle;car.drive(wheel,0,false,0,time)
+   p.position.set(x-1.08*Math.cos(a),.016,z+1.08*Math.sin(a));p.rotation.y=walkAngle=a;p.visible=!vehicle
    p.pose(0,0)
  }
  function start(drive){
-  vehicle=drive;racing=false;manual=false;choose()
-  pose(drive?0:1.4,219);if(!drive)pitch=.005
+  zone='';vehicle=drive;racing=false;manual=false;choose()
+  pose(drive?0:1.08,219);if(!drive)pitch=.005
   changeMode('play')
-  feedback('toast',drive?'驶过拱极楼，沿中轴线向北出发':'靠近青色汽车按 E 上车，也可以直接步行')
+  feedback('toast',drive?'骑过拱极楼，从圆石球之间进入南大街':'靠近青色电动车按 E 上车，也可以直接步行')
  }
  function jumpNow(){if(!vehicle&&jump<.01&&vy===0)vy=5.45}
  function switchVehicle(){
    if(racing){feedback('toast','计时途中按 T 结束挑战');return}
    if(vehicle){
-    if(Math.abs(speed)>2){feedback('toast','先按住空格刹车，停稳后再下车');return}
+    if(Math.abs(speed)>.62){feedback('toast','先按住空格刹车，停稳后再下车');return}
     const {x,z}=car.position
-    for(const [dx,dz] of [[-1.8,0],[1.8,0],[0,2.88],[0,-2.88]]){
+    for(const [dx,dz] of [[-1.02,0],[1.02,0],[0,1.52],[0,-1.52]]){
       const px=x+Math.cos(heading)*dx+Math.sin(heading)*dz,pz=z-Math.sin(heading)*dx+Math.cos(heading)*dz
       if(wallHit(px,pz,.39))continue
-      speed=0;p.visible=true;vehicle=false;p.position.set(px,.017,pz)
+      speed=0;steer=0;car.rider.visible=false;car.drive(wheel,0,false,0,time);p.visible=true;vehicle=false;p.position.set(px,.017,pz)
       p.rotation.y=walkAngle=heading;walkRate=0;vy=jump=0;pitch=.103
       feedback('sound','door');return
     }
-    feedback('toast','门边空间不足，挪一下车再下车')
-   }else if(dist(p.position,car.position)<4.15){
-    vehicle=true;p.visible=false;yaw=heading;pitch=.06;orbitCooldown=0;speed=0;feedback('sound','door')
-   }else feedback('toast','靠近青色汽车再按 E，或按 R 返回车辆')
+    feedback('toast','旁边空间不足，挪动电动车再试')
+   }else if(dist(p.position,car.position)<2.4){
+    vehicle=true;p.visible=false;car.rider.visible=true;vy=jump=0;yaw=heading;pitch=.06;orbitCooldown=0;speed=0;feedback('sound','door')
+   }else feedback('toast','靠近青色电动车再按 E，或按 R 返回车辆')
  }
  function wallHit(x,z,r){
   if(Math.abs(x)>72-r||Math.abs(z)>246-r)return true
   for(const b of w.walls){
    if(x<=b.l-r||x>=b.r+r||z<=b.t-r||z>=b.b+r)continue
+   if(b.radius){if(Math.hypot(x-b.x,z-b.z)<r+b.radius)return b;continue}
    if((x-clamp(x,b.l,b.r))**2+(z-clamp(z,b.t,b.b))**2<r*r)return b
   }
   return null
  }
- // A vehicle is three discs. Resolve a complete pose together, including rotation.
- const offsets=[-1.18,0,1.18], radius=1.018, contact={x:0,z:0,depth:0}
+ // The scooter uses three overlapping tyre/body discs. Resolve a complete pose together, including rotation.
+ const offsets=[-.54,0,.54], radius=.365, contact={x:0,z:0,depth:0}
  function deepest(x,z,angle){
    const sin=Math.sin(angle),cos=Math.cos(angle)
    let depth=0,nx=0,nz=0
@@ -3311,11 +3714,12 @@ function makePlay(scene,w,camera,feedback){
      if(bz>depth){nx=0;nz=-Math.sign(pz);depth=bz}
      for(const b of w.walls){
        if(px<=b.l-radius||px>=b.r+radius||pz<=b.t-radius||pz>=b.b+radius)continue
-       let dx=px-clamp(px,b.l,b.r),dz=pz-clamp(pz,b.t,b.b)
-       const len=Math.hypot(dx,dz),gap=radius-len
+       let dx=b.radius?px-b.x:px-clamp(px,b.l,b.r),dz=b.radius?pz-b.z:pz-clamp(pz,b.t,b.b)
+       const len=Math.hypot(dx,dz),gap=radius+(b.radius||0)-len
        if(gap<=depth)continue
        if(len>1e-7){nx=dx/len;nz=dz/len;depth=gap}
        else{
+         if(b.radius){nx=0;nz=1;depth=gap;continue}
          const out=Math.min(px-b.l,b.r-px,pz-b.t,b.b-pz)
          nx=out===px-b.l?-1:out===b.r-px?1:0
          nz=nx?0:out===pz-b.t?-1:1
@@ -3324,7 +3728,7 @@ function makePlay(scene,w,camera,feedback){
      }
      if(!racing&&Math.abs(px)>49)for(const npc of traffic){
        const other=npc.m.position,dx=px-other.x,dz=pz-other.z
-       const overlapX=1.94-Math.abs(dx),overlapZ=3.06-Math.abs(dz)
+       const overlapX=1.33-Math.abs(dx),overlapZ=2.57-Math.abs(dz)
        if(overlapX<=depth||overlapZ<=depth)continue
        const sideways=overlapX<overlapZ
        nx=sideways?Math.sign(dx)||1:0;nz=sideways?0:Math.sign(dz)||1
@@ -3352,7 +3756,7 @@ function makePlay(scene,w,camera,feedback){
  function stepFoot(dt,throttle,turn){
   const running=keys.has('ShiftLeft')||keys.has('ShiftRight')
   const len=Math.hypot(throttle,turn)
-  walkRate=ease(walkRate,Number(len>0),14,dt)
+  walkRate=ease(walkRate,Math.min(len,1),14,dt)
   const speed=running?6.8:3.55
   if(len>0){
     const angle=yaw+Math.atan2(turn,throttle)
@@ -3362,7 +3766,7 @@ function makePlay(scene,w,camera,feedback){
     function free(x,z){
       if(wallHit(x,z,.34))return false
       const ax=x-car.position.x,az=z-car.position.z
-      return Math.abs(ax*Math.cos(heading)-az*Math.sin(heading))>1.28||Math.abs(ax*Math.sin(heading)+az*Math.cos(heading))>2.48
+      return Math.abs(ax*Math.cos(heading)-az*Math.sin(heading))>.69||Math.abs(ax*Math.sin(heading)+az*Math.cos(heading))>1.23
     }
     if(free(pos.x+dx,pos.z))pos.x+=dx
     if(free(pos.x,pos.z+dz))pos.z+=dz
@@ -3376,13 +3780,14 @@ function makePlay(scene,w,camera,feedback){
  let bump=0
  function drive(dt,throttle,turn){
   const brake=keys.has('Space')
-  const resistance=(brake?25:1.1)+.043*speed*speed
-  if(throttle&&!brake)speed+=dt*throttle*(speed*throttle<-.01?19:throttle>0?11.9:7.9)
+  const resistance=(brake?7.5:.78)+.024*speed*speed
+  if(throttle&&!brake)speed+=dt*throttle*(speed*throttle<-.01?6.8:throttle>0?3.75:2.5)
   if(!throttle||brake)speed=Math.sign(speed)*Math.max(0,Math.abs(speed)-dt*resistance)
-  else speed-=dt*.012*speed*Math.abs(speed)
-  speed=clamp(speed,-9.8,26.5)
-  steer=ease(steer,turn*(.62/(1+.032*Math.abs(speed))),10.7,dt)
-  let dyaw=speed*Math.tan(steer)*dt/2.78*(brake?1.41:1)
+  else speed-=dt*.032*speed*Math.abs(speed)
+  speed=clamp(speed,-2.3,maxSpeed)
+  if(throttle>0&&throttle<1&&speed>maxSpeed*throttle)speed=ease(speed,maxSpeed*throttle,4,dt)
+  steer=ease(steer,turn*(.585/(1+.245*Math.abs(speed))),turn?8.8:15,dt)
+  let dyaw=speed*Math.tan(steer)*dt/1.21
   dyaw=clamp(dyaw,-2.45*dt,2.45*dt)
   const pos=car.position,a=heading+dyaw
   const x=pos.x-Math.sin(a)*speed*dt,z=pos.z-Math.cos(a)*speed*dt
@@ -3396,13 +3801,13 @@ function makePlay(scene,w,camera,feedback){
   }
   if(ok){
     const {x:cx,z:cz,impact,hit}=solved
-    wheel+=((pos.x-cx)*Math.sin(nextAngle)+(pos.z-cz)*Math.cos(nextAngle))/.347
+    wheel+=((pos.x-cx)*Math.sin(nextAngle)+(pos.z-cz)*Math.cos(nextAngle))/.25
     pos.x=cx;pos.z=cz;heading=nextAngle
     if(hit&&impact>.02){
       const normalSpeed=incoming*impact
       if(normalSpeed>2.6&&bump<=0){
         bump=.44
-        if(impact>.79)speed=-motion*Math.min(3.3,.21*normalSpeed)
+        if(impact>.79)speed=-motion*Math.min(1.25,.16*normalSpeed)
         else speed*=1-.65*impact*impact
         feedback('sound','bump')
       }else if(impact>.97)speed=0
@@ -3412,10 +3817,10 @@ function makePlay(scene,w,camera,feedback){
     speed=0
     if(deepest(pos.x,pos.z,heading))rescue()
   }
-  car.rotation.y=heading;car.drive(wheel,steer,brake||throttle*speed<0)
+  car.rotation.y=heading;car.drive(wheel,steer,brake||throttle*speed<0,speed,time)
   if(orbitCooldown<=0&&Math.abs(speed)>.25){
    yaw+=wrap(heading-yaw)*(1-Math.exp(-6.1*dt))
-   pitch=ease(pitch,.073,2.4,dt)
+   pitch=ease(pitch,.104,2.4,dt)
   }
  }
  function updateNPC(dt){
@@ -3426,12 +3831,12 @@ function makePlay(scene,w,camera,feedback){
     const avoid=d<4?side*.12:0
     m.position.z+=a.speed*dt
     if(m.position.z<a.lo||m.position.z>a.hi)a.speed*=-1
-    m.visible=d<78
+    m.visible=d<(window.compactScene?43:78)
     if(m.visible){m.rotation.y=(a.speed>0?pi:0)+avoid;a.step+=dt*5*Math.abs(a.speed);m.pose(a.step,.67)}
   }
   for(let a of traffic){
    const {m}=a,d=dist(m.position,near)
-   m.visible=d<138&&!racing
+   m.visible=d<(window.compactScene?89:138)&&!racing
    const blocked=[near,car.position].some(t=>Math.abs(m.position.x-t.x)<3.05&&(t.z-m.position.z)*a.dir>0&&Math.abs(m.position.z-t.z)<7.2)||
      traffic.some(b=>a!==b&&b.dir===a.dir&&Math.abs(b.m.position.x-m.position.x)<1.8&&(b.m.position.z-m.position.z)*a.dir>0&&Math.abs(b.m.position.z-m.position.z)<6.1)
    let dz=blocked?0:a.speed*dt
@@ -3455,18 +3860,29 @@ function makePlay(scene,w,camera,feedback){
    pose(last.x,last.z,Math.atan2(last.x-next.x,last.z-next.z))
    elapsed+=2;feedback('toast','返回上一处路标，计时 +2 秒')
   }else if(!vehicle){
-   vehicle=true;p.visible=false;yaw=heading;pitch=.12;zoom=1;speed=0;orbitCooldown=0;feedback('toast','已返回汽车')
+   vehicle=true;p.visible=false;car.rider.visible=true;vy=jump=0;yaw=heading;pitch=.12;zoom=1;speed=0;orbitCooldown=0;feedback('toast','已回到电动车上')
   }else{
-    const x=Math.abs(car.position.x)>36?Math.sign(car.position.x)*58:0
-    let z=clamp(car.position.z,-225,229)
-    if(x&&Math.abs(z-180)<12)z=z>180?197:165
-    pose(x,z,Math.cos(heading)>0?0:pi);feedback('toast','汽车已回到道路中央')
+    const pos=car.position, island=w.island
+    const dz=pos.z-island.z,ringDistance=Math.hypot(pos.x,dz)
+    if(ringDistance<33){
+      const angle=Math.atan2(pos.x,dz),r=(island.inner+island.outer)/2
+      pose(r*Math.sin(angle),island.z+r*Math.cos(angle),angle-pi/2)
+      feedback('toast','已回到鼓楼环岛，沿地面箭头骑行')
+    }else{
+      const x=Math.abs(pos.x)>36?Math.sign(pos.x)*58:0
+      let z=clamp(pos.z,-225,229)
+      if(x&&Math.abs(z-180)<12)z=z>180?197:165
+      if(!x&&Math.abs(z-island.z)<29)z=island.z+Math.sign(dz||1)*31
+      pose(x,z,Math.cos(heading)>0?0:pi)
+      feedback('toast','电动车已回到路上')
+    }
   }
  }
  function travel(i){
   racing=false;targetId=i;manual=true
-  const t=points[i];pose(vehicle?0:1.5,t.z+4)
-  changeMode('play');feedback('toast',t.name+'  ·  按 F 拍一张明信片')
+  const t=points[i];pose(vehicle?0:1.08,t.z+(i===2?9:4))
+  if(i===2){pitch=-.04;zoom=1.19}
+  changeMode('play');feedback('toast',t.name+'  ·  按 F 拍明信片')
  }
  function savePhoto(i,url){
   album[i]=url;storage('album',album);manual=false;choose();feedback('sound','photo')
@@ -3474,7 +3890,7 @@ function makePlay(scene,w,camera,feedback){
  function update(dt){
    if(mode!=='play'&&mode!=='home')return
    time+=dt
-   if(mode==='home'){p.pose(time*1.5,0);updateNPC(dt);for(let a of peds)if(a.m.position.z>-145)a.m.visible=false;return}
+   if(mode==='home'){car.drive(0,.13,false,0,time);updateNPC(dt);for(let a of peds)if(a.m.position.z>-145)a.m.visible=false;return}
    orbitCooldown-=dt;bump-=dt
    if(racing&&startTimer>0){
     const prior=Math.ceil(startTimer);startTimer-=dt
@@ -3482,11 +3898,11 @@ function makePlay(scene,w,camera,feedback){
     updateNPC(dt);return
    }
    const axis=(...k)=>Number(k.some(v=>keys.has(v)))
-   const throttle=axis('KeyW','ArrowUp')-axis('KeyS','ArrowDown')
-   const turn=axis('KeyA','ArrowLeft')-axis('KeyD','ArrowRight')
+   const throttle=axis('KeyW','ArrowUp')-axis('KeyS','ArrowDown')||stick.y
+   const turn=axis('KeyA','ArrowLeft')-axis('KeyD','ArrowRight')||stick.x
    if(keys.has('KeyJ')||keys.has('KeyL'))orbit((axis('KeyJ')-axis('KeyL'))*dt*2,0)
    if(vehicle)drive(dt,throttle,turn)
-   else stepFoot(dt,throttle,turn)
+   else stepFoot(dt,keys.has('ShiftLeft')&&Math.hypot(stick.x,stick.y)>.04?stick.y:throttle,turn)
    updateNPC(dt)
    if(racing){
     elapsed+=dt
@@ -3494,11 +3910,17 @@ function makePlay(scene,w,camera,feedback){
      index++;feedback('sound','go')
      if(index===race.length){
        const record=!best||elapsed<best
-       if(record){best=elapsed;storage('record',best)}
+       if(record){best=elapsed;storage('ebikeRecord',best)}
        speed=0;racing=false;changeMode('finish');feedback('finish',record)
      }
     }
    }else{
+     const pos=active().position
+     const r=Math.hypot(pos.x-w.island.x,pos.z-w.island.z)
+     if(r<28.6&&vehicle&&zone!=='island'){
+       feedback('toast','鼓楼环岛 · 沿箭头绕行')
+       zone='island'
+     }else if(r>36&&zone==='island')zone=''
      const here=nearPlace()
      if(here!==announced&&here>=0&&!album[here])feedback('sound','tick')
      announced=here
@@ -3514,12 +3936,18 @@ function makePlay(scene,w,camera,feedback){
   if(mode!=='play'&&mode!=='home')return
   if(mode==='home'){
    const ad=Math.max(0,1.56-camera.aspect)
+   if(camera.aspect<1.02){
+    car.position.set(2.68,.014,-134.2)
+    setView([2.05+.15*Math.sin(time*.25),1.52,-125.8,0,6.46,-172,68+8*ad])
+   }else{
+   car.position.set(2.84,.014,-132.78)
    setView([2.05+.34*Math.sin(time*.25),1.56,-125.8+Math.cos(time*.25)*.39,-14.6+ad*12,10.1,-172,52+ad*14])
+   }
    pin.visible=false
   }else{
-   let distance=(vehicle?7.12:4.22)*zoom
+   let distance=(vehicle?4.47:4.22)*zoom
    const d=Math.cos(pitch)*distance,s=Math.sin(yaw),c=Math.cos(yaw)
-   const start=vehicle?1.73:1.55
+   const start=1.55
    // Shorten the camera boom when a wall lies between the lens and the player.
    let scale=1
    for(let b of w.walls){
@@ -3534,8 +3962,8 @@ function makePlay(scene,w,camera,feedback){
    for(let [,tz,tw,td] of w.towers)if(Math.abs(camZ-tz)<td/2+1.2&&Math.abs(camX)<tw/2+1)camY=Math.min(3.12,camY)
    camera.position.set(camX,camY,camZ)
    const aim=Math.min(.65,Math.max(0,-pitch*1.45))
-   camera.lookAt(pos.x-s*.66,start+aim+jump*.49+(vehicle ? .31 : .14),pos.z-c*.66)
-   camera.fov=(vehicle?65+Math.abs(speed)*.29:64)+Math.max(0,1.4-camera.aspect)*14
+   camera.lookAt(pos.x-s*.66,start+aim+jump*.49+(vehicle ? .15 : .14),pos.z-c*.66)
+   camera.fov=(vehicle?62+Math.abs(speed)*.78:64)+Math.max(0,1.4-camera.aspect)*14
    camera.updateProjectionMatrix()
    const dest=destination(),distanceTo=dist(dest,pos)
    pin.visible=(racing||completed!==4)&&distanceTo>(racing?3:8)
@@ -3545,15 +3973,15 @@ function makePlay(scene,w,camera,feedback){
   w.update(camera,pos)
  }
  function home(){
-  mode='home';racing=false;vehicle=false;manual=false;choose()
-  pose(.84,-133.79,2.46)
-  p.position.set(3.37,.018,-133.23);p.rotation.y=2.92
+  mode='home';racing=false;vehicle=true;manual=false;choose()
+  pose(2.84,-130.64,2.48)
+  car.drive(0,.13,false,0,time)
   changeMode('home')
  }
  home()
- return {p,car,active,keys,traffic,peds,album,destination,points,race,nearPlace,start,jumpNow,home,beginRace,abortRace,rescue,switchVehicle,travel,frame,update,savePhoto,changeMode,setView,orbit,pin,
+ return {p,car,active,keys,stick,traffic,peds,album,destination,points,race,nearPlace,start,jumpNow,home,beginRace,abortRace,rescue,switchVehicle,travel,frame,update,savePhoto,changeMode,setView,orbit,pin,
    zoomBy(v){zoom=clamp(zoom+v,.69,1.55)},
-   get mode(){return mode},get driving(){return vehicle},get yaw(){return yaw},get speed(){return speed},
+   maxSpeed,get mode(){return mode},get driving(){return vehicle},get yaw(){return yaw},get speed(){return speed},
    get racing(){return racing},get index(){return index},get elapsed(){return elapsed},get best(){return best},get completed(){return completed},get startTimer(){return startTimer},
    get evening(){return evening},toggleLight(){evening=!evening;w.env.light(evening)}
  }
@@ -3567,15 +3995,19 @@ const $=id=>document.getElementById(id),T=THREE,pi=Math.PI
 const clock=v=>Math.floor(v/60)+':'+(v%60).toFixed(2).padStart(5,'0')
 function makeUI(game,w,scene,camera,renderer){
  const a=game,x=$('screen'),ic=id=>'<svg><use href="#i-'+id+'"/></svg>'
- let now=0,until=0,lastMap=-1,previous='play',closeAction,primary,activeDrag=null
- let sound=true,audio,engine,engineGain
+ const mobile=document.documentElement.classList.contains('touchMode')
+ const fingers=new Map(),pads=new Map(),stick=$('stick'),knob=stick.querySelector('i')
+ let stickId=null
+ if(mobile&&!document.fullscreenEnabled&&!document.webkitFullscreenEnabled&&!window.webkit?.messageHandlers?.gameScreen)$('wide').hidden=true
+ let now=0,until=0,lastMap=-1,previous='play',closeAction,primary
+ let sound=true,audio,motor,motorGain
  try{sound=localStorage.getItem('xhdrive1.sound')!=='off'}catch{}
  function ensure(){
   if(!sound)return
   if(!audio)try{
     audio=new (window.AudioContext||window.webkitAudioContext)()
-    engine=audio.createOscillator();engine.type='triangle';engine.frequency.value=41
-    engineGain=audio.createGain();engineGain.gain.value=0;engine.connect(engineGain).connect(audio.destination);engine.start()
+    motor=audio.createOscillator();motor.type='sine';motor.frequency.value=165
+    motorGain=audio.createGain();motorGain.gain.value=0;motor.connect(motorGain).connect(audio.destination);motor.start()
   }catch{return}
   if(audio.state==='suspended')audio.resume().catch(()=>{})
  }
@@ -3583,11 +4015,13 @@ function makeUI(game,w,scene,camera,renderer){
   try{playEffect(name)}catch{sound=false;audioUI()}
  }
  function playEffect(name){
-  const f={tick:[740,590,.09],go:[1030,1170,.2],door:[140,40,.16],bump:[90,31,.18],photo:[540,55,.15],start:[300,640,.14]}[name]
+  const f={tick:[740,590,.09],go:[1030,1170,.2],door:a.driving?[650,970,.14]:[860,580,.14],bump:[90,31,.18],photo:[540,55,.15],start:[300,640,.14]}[name]
   if(!sound||!f||!audio)return
   const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime
   o.frequency.setValueAtTime(f[0],t);o.frequency.exponentialRampToValueAtTime(f[1],t+f[2])
-  o.type=name==='photo'?'square':'triangle';v.gain.setValueAtTime(name==='photo'?.031:.13,t);v.gain.exponentialRampToValueAtTime(.0001,t+f[2])
+  o.type=name==='photo'?'square':name==='door'?'sine':'triangle'
+  v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(name==='photo'?.031:name==='door'?.078:.115,t+.005)
+  v.gain.exponentialRampToValueAtTime(.0001,t+f[2])
   o.connect(v).connect(audio.destination);o.start();o.stop(t+f[2])
  }
  function audioUI(){
@@ -3602,15 +4036,18 @@ function makeUI(game,w,scene,camera,renderer){
     else await(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)
    }catch{toast('当前窗口不支持全屏')}
  }
- function toast(s){$('banner').textContent=s;until=performance.now()+2750}
+ function toast(s){
+   if(mobile)s=s.replace('按 F 拍明信片','点「拍照」留影').replace('按 E 上车','点上车').replace('再按 E','再点上车').replace('按 R','在暂停菜单').replace('按 F','点拍照').replace('按 M','点地图').replace('按 T','在暂停菜单').replace('按住空格','按住')
+   $('banner').textContent=s;until=performance.now()+(mobile?2040:2750)
+ }
  function screen(mode){
   const h=mode==='home',p=mode==='play'
   $('home').hidden=!h;$('hud').hidden=!p;$('tools').hidden=!(p||h)
   $('pause').hidden=!p;$('map').hidden=!p||a.racing;$('modal').hidden=h||p
   $('homeCount').textContent=a.completed+' / 4'
-  $('banner').textContent='';activeDrag=null
+  $('banner').textContent='';clearPresses()
   if(p||h){closeAction=null;primary=null}
-  if(engineGain)try{engineGain.gain.setTargetAtTime(0,audio.currentTime,.04)}catch{engineGain=null}
+  if(motorGain)try{motorGain.gain.setTargetAtTime(0,audio.currentTime,.04)}catch{motorGain=null}
  }
  function feedback(type,arg){
    if(type==='sound')beep(arg)
@@ -3620,6 +4057,7 @@ function makeUI(game,w,scene,camera,renderer){
  }
  function dialog(mode,tag,title,content,buttons,close,cls=''){
   a.changeMode(mode)
+  document.querySelector('article').scrollTop=0
   $('sublabel').textContent=tag;$('heading').textContent=title
   $('body').innerHTML=content;$('buttons').replaceChildren()
   document.querySelector('article').className=cls
@@ -3633,14 +4071,23 @@ function makeUI(game,w,scene,camera,renderer){
  const back=()=>a.changeMode(previous)
  const resume=()=>a.changeMode('play')
  function help(){
-  const lines=[['W A S D　/　方向键','步行或驾驶'],['拖动鼠标　/　滚轮','环顾四周 / 缩放'],['E　/　R','上下车 / 返回车辆或道路'],['Shift　/　空格','跑步 / 跳跃，开车时刹车'],['M　/　F','全城地图 / 到地标拍照'],['N　/　G　/　V','切换日照 / 全屏 / 音效'],['Esc　/　T','暂停 / 结束计时赛']]
+  const lines=mobile?[
+   ['左侧摇杆','左右转向，上推前进，下拉倒车'],
+   ['加速 / 刹车','按住加速，松开滑行，按刹车停稳'],
+   ['上下车','停车后下车，靠近电动车上车'],
+   ['步行','摇杆移动，按住跑步，点跳跃'],
+   ['拖动画面 / 双指捏合','环顾四周 / 缩放'],
+   ['地图 / 拍照','点地图前往地标，在附近拍照'],
+   ['暂停','回到道路、查看相册或结束计时']
+  ]:[['W A S D　/　方向键','骑行 / 步行'],['拖动鼠标　/　滚轮','环顾四周 / 缩放'],['E　/　R','上下电动车 / 返回车辆或道路'],['Shift　/　空格','跑步 / 跳跃，骑行时刹车'],['M　/　F','全城地图 / 到地标拍照'],['N　/　G　/　V','切换日照 / 全屏 / 音效'],['Esc　/　T','暂停 / 结束计时赛']]
   dialog('help','HOW TO PLAY','操作说明',lines.map(v=>'<div class="opt"><span>'+v[0]+'</span><span>'+v[1]+'</span></div>').join(''),[['知道了',back]],back)
  }
  function pause(){
   if(a.mode!=='play')return
   previous='play'
-  const opts=a.racing?[['return','返回上一处路标','+2 秒'],['newRace','重新计时','从头出发'],['leave','结束挑战','继续漫游']]:[['atlas','全城地图','M'],['gallery','旅行相册',a.completed+' / 4'],['return',a.driving?'返回道路':'回到汽车','R']]
-  opts.push(['controls','操作说明','按键'])
+  const opts=a.racing?[['return','返回上一处路标','+2 秒'],['newRace','重新计时','从头出发'],['leave','结束挑战','继续漫游']]:[['atlas','全城地图','M'],['gallery','旅行相册',a.completed+' / 4'],['return',a.driving?'返回道路':'回到电动车','R']]
+  if(mobile)for(const v of opts)if(['R','M','T'].includes(v[2]))v[2]='›'
+  opts.push(['controls','操作说明',mobile?'触屏':'按键'])
   dialog('pause',a.racing?'TIME TRIAL':'FREE ROAM','已暂停',opts.map(([id,k,t])=>'<button id="'+id+'" class="opt"><span>'+k+'</span><span>'+t+'</span></button>').join(''),[['返回首页',a.home],['继续游戏',resume]],resume)
   $('controls').onclick=help
   $('return').onclick=()=>{resume();a.rescue()}
@@ -3650,15 +4097,15 @@ function makeUI(game,w,scene,camera,renderer){
   }else{$('atlas').onclick=atlas;$('gallery').onclick=gallery}
  }
  function finish(record){
-  dialog('finish','TIME TRIAL · 11 / 11',record?'刷新穿城纪录！':'抵达清远楼','<p>穿过三座城楼，完成了全部路标。</p><div class="opt">本次用时 <em>'+clock(a.elapsed)+'</em></div><div class="opt">最佳纪录 <em>'+clock(a.best)+'</em></div>',[['继续漫游',resume],['再跑一次',a.beginRace]],resume)
+  dialog('finish','TIME TRIAL · 11 / 11',record?'刷新穿城纪录！':'抵达清远楼','<p>绕过鼓楼环岛，完成全部骑行路标。</p><div class="opt">本次用时 <em>'+clock(a.elapsed)+'</em></div><div class="opt">最佳纪录 <em>'+clock(a.best)+'</em></div>',[['继续漫游',resume],['再跑一次',a.beginRace]],resume)
  }
  function raceIntro(){
   previous=a.mode
-  dialog('brief','TIME TRIAL','穿城计时赛','<p>从世纪广场出发，按顺序通过 <em>11 个路标</em>，从南大街驶入侧街，穿过镇朔楼，最后抵达清远楼。</p><p>跟随左下角的金色路线，路口提前松开油门，按空格刹车。错过转弯可按 R 回到上一处路标，每次加 2 秒。</p><div class="opt">最佳纪录 <em>'+(a.best?clock(a.best):'等待首发')+'</em></div>',[['返回',back],['开始挑战',a.beginRace]],back)
+  dialog('brief','TIME TRIAL','穿城计时赛','<p>从世纪广场骑车出发，穿过拱极楼和石球间隙，在南大街右转去东街。沿<em>鼓楼环岛</em>北侧绕到西街，再向北骑到清远楼。</p><p>跟随金色路线通过 <em>11 个路标</em>。入弯前先刹车减速。'+(mobile?'点「回到路标」':'按 R')+'返回上一处路标，每次加 2 秒。</p><div class="opt">最佳纪录 <em>'+(a.best?clock(a.best):'等待首发')+'</em></div>',[['返回',back],['开始挑战',a.beginRace]],back)
  }
  function drawMap(canvas,big=false){
   const c=canvas.getContext('2d'),W=canvas.width,H=canvas.height,pos=a.active().position
-  const k=big?H/530:W/(a.driving?155:100)
+  const k=big?H/530:W/(a.driving?112:82)
   c.fillStyle='#223543';c.fillRect(0,0,W,H)
   c.save();c.translate(W/2,H/2);c.scale(k,k)
   if(!big)c.translate(-pos.x,-pos.z)
@@ -3670,9 +4117,35 @@ function makeUI(game,w,scene,camera,renderer){
   rect(0,0,15,490,'#bed1c7')
   for(let b of w.walls)if(b.type==='block'||b.type==='tower')rect(b.x,b.z,b.w,b.d,b.type==='tower'?'#7b5342':'#394e58')
   for(let s of [-1,1])rect(s*59,180,84,8,'#5d514a')
+  const ring=w.island
+  const disc=(x,z,r,color)=>{c.beginPath();c.arc(x,z,r,0,pi*2);c.fillStyle=color;c.fill()}
+  disc(ring.x,ring.z,ring.outer+.8,'#425961')
+  disc(ring.x,ring.z,ring.outer,'#e0e8d9')
+  disc(ring.x,ring.z,ring.inner+1,'#526963')
+  disc(ring.x,ring.z,ring.inner,'#758e72')
+  rect(ring.x,ring.z,30,18,'#704734')
+  rect(ring.x,ring.z,21,12,'#b78250')
+  for(const b of w.walls)if(b.type==='bollard'){
+   disc(b.x,b.z,Math.max(b.radius,.72),'#40525b')
+   disc(b.x,b.z,Math.max(b.radius,.42),'#fff9e8')
+  }
   if(a.racing){
    const start=a.index===0?{x:0,z:222}:a.race[a.index-1]
-   line([start,...a.race.slice(a.index)],'#50432f',9/k);line([start,...a.race.slice(a.index)],'#ffc448',5/k)
+   const path=[start],onRing=p=>Math.hypot(p.x-ring.x,p.z-ring.z)<=ring.outer
+   for(const p of a.race.slice(a.index)){
+    const q=path.at(-1)
+    if(onRing(q)&&onRing(p)){
+     // Follow the curved lane between the east and west entrances.
+     const u=Math.atan2(q.z-ring.z,q.x-ring.x),v=Math.atan2(p.z-ring.z,p.x-ring.x)
+     const turn=Math.atan2(Math.sin(v-u),Math.cos(v-u)),r=(ring.inner+ring.outer)*.5
+     for(let j=1;j<10;j++){
+      const angle=u+turn*j/10
+      path.push({x:ring.x+r*Math.cos(angle),z:ring.z+r*Math.sin(angle)})
+     }
+    }
+    path.push(p)
+   }
+   line(path,'#50432f',9/k);line(path,'#ffc448',5/k)
   }
   const dot=(p,color,r)=>{c.fillStyle=color;c.beginPath();c.arc(p.x,p.z,r/k,0,pi*2);c.fill();c.lineWidth=3/k;c.strokeStyle='#142638';c.stroke()}
   if(big){
@@ -3697,7 +4170,7 @@ function makeUI(game,w,scene,camera,renderer){
  function atlas(){
   if(a.racing)return
   previous='play'
-  const html='<div class="mapFlex"><canvas id="plan" width="520" height="780"></canvas><div><p>选择一处地标，直接前往取景点。</p>'+a.points.map((v,i)=>'<button class="spot" data-spot="'+i+'"><b>'+v.name+'</b><small>'+(a.album[i]?'已留影':'前往')+' ›</small></button>').join('')+'<p class="subtle">北 ↑　白色箭头是你的位置。地图按游戏场景绘制。</p></div></div>'
+  const html='<div class="mapFlex"><canvas id="plan" width="520" height="780"></canvas><div><p>选择一处地标，直接前往取景点。</p>'+a.points.map((v,i)=>'<button class="spot" data-spot="'+i+'"><b>'+v.name+'</b><small>'+(a.album[i]?'已留影':'前往')+' ›</small></button>').join('')+'<p class="subtle">北 ↑　白色箭头是你的位置。到镇朔楼请沿鼓楼环岛绕行。</p></div></div>'
   dialog('atlas','XUANHUA · 01—04','全城地图',html,[['旅行相册',gallery],['继续漫游',resume]],resume,'mapPanel')
   drawMap($('plan'),true)
   document.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>a.travel(Number(b.dataset.spot)))
@@ -3728,9 +4201,9 @@ function makeUI(game,w,scene,camera,renderer){
   cam.aspect=16/9;cam.position.set(x,y,z);cam.fov=fov;cam.updateProjectionMatrix();cam.lookAt(tx,ty,tz)
   const canvas=document.createElement('canvas')
   canvas.width=960;canvas.height=540
-  const cur=renderer.getSize(new T.Vector2()),ctx=canvas.getContext('2d')
+  const cur=renderer.getSize(new T.Vector2()),ctx=canvas.getContext('2d'),scale=renderer.getPixelRatio()
   try{
-    renderer.setSize(960,540,false);w.update(cam,cam.position);renderer.render(scene,cam)
+    renderer.setSize(960/scale,540/scale,false);w.update(cam,cam.position);renderer.render(scene,cam)
     ctx.drawImage(renderer.domElement,0,0,960,540)
     const grade=ctx.createLinearGradient(0,390,0,540);grade.addColorStop(0,'#0b213000');grade.addColorStop(1,'#0c1d2bbe')
     ctx.fillStyle=grade;ctx.fillRect(0,390,960,150);ctx.fillStyle='#fff8dd';ctx.font='900 38px "PingFang SC",sans-serif'
@@ -3767,7 +4240,7 @@ function makeUI(game,w,scene,camera,renderer){
  }
  window.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.code==='Tab')return
-  if(e.target.tagName==='BUTTON'&&e.code==='Enter')return
+  if(e.target?.tagName==='BUTTON'&&e.code==='Enter')return
   e.preventDefault()
   if(!e.repeat)key(e.code)
  })
@@ -3779,41 +4252,91 @@ function makeUI(game,w,scene,camera,renderer){
  bind('help',()=>{previous='home';help()});bind('pictures',()=>{previous='home';gallery()})
  bind('close',()=>closeAction?.());bind('map',atlas);bind('mini',atlas);bind('pause',pause)
  bind('audio',toggleSound);bind('wide',full);bind('light',()=>key('KeyN'))
- x.addEventListener('pointerdown',e=>{
-    if(a.mode!=='play')return
-    activeDrag={id:e.pointerId,x:e.clientX,y:e.clientY};x.setPointerCapture(e.pointerId)
- })
- x.addEventListener('pointermove',e=>{
-  if(activeDrag?.id===e.pointerId){
-    a.orbit((activeDrag.x-e.clientX)*.005,(e.clientY-activeDrag.y)*.0045)
-    activeDrag.x=e.clientX;activeDrag.y=e.clientY
-  }
- })
- x.addEventListener('lostpointercapture',()=>activeDrag=null)
- x.addEventListener('wheel',e=>{if(a.mode==='play')a.zoomBy(e.deltaY*.0012)})
- x.addEventListener('contextmenu',e=>e.preventDefault())
- for(let b of document.querySelectorAll('[data-key]')){
-  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);key(b.dataset.key)}
-  b.onlostpointercapture=()=>a.keys.delete(b.dataset.key)
+ // Track each thumb separately. Camera gestures never cancel the pedals or joystick.
+ function resetStick(){
+   stickId=null;a.stick.x=a.stick.y=0
+   knob.style.transform='';stick.classList.remove('held')
  }
- for(let b of document.querySelectorAll('[data-do]'))b.onclick=()=>key(b.dataset.do)
+ function clearPresses(){
+   resetStick();fingers.clear();pads.clear();a.keys.clear()
+   for(const b of document.querySelectorAll('#touch .held'))b.classList.remove('held')
+ }
+ function capture(b,e){
+   if(e.cancelable)e.preventDefault()
+   try{b.setPointerCapture(e.pointerId)}catch{}
+ }
+ function moveStick(e){
+   if(e.pointerId!==stickId)return
+   let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2
+   const dist=Math.hypot(dx,dy),limit=r.width*.33,k=Math.min(1,limit/Math.max(dist,.1))
+   knob.style.transform='translate('+(dx*k)+'px,'+(dy*k)+'px)'
+   const axis=d=>Math.sign(-d)*G.clamp((Math.abs(d)*k/limit-.145)/.855,0,1)
+   a.stick.x=axis(dx);a.stick.y=axis(dy)
+ }
+ stick.onpointerdown=e=>{
+   if(stickId!==null||a.mode!=='play')return
+   ensure();capture(stick,e);stickId=e.pointerId;stick.classList.add('held');moveStick(e)
+ }
+ stick.onpointermove=moveStick
+ const release=e=>{
+   const id=e.pointerId
+   if(stickId===id)resetStick()
+   if(pads.has(id)){
+    const b=pads.get(id);pads.delete(id)
+    if(![...pads.values()].includes(b)){
+     a.keys.delete(b.dataset.key)
+     if(b.dataset.key==='KeyW')a.keys.delete('ShiftLeft')
+     b.classList.remove('held')
+    }
+   }
+   fingers.delete(id)
+ }
+ for(const evt of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(evt,release,true)
+ window.addEventListener('resize',clearPresses)
+ window.addEventListener('orientationchange',clearPresses)
+ window.addEventListener('pagehide',clearPresses)
+ x.onpointerdown=e=>{
+   if(a.mode!=='play'||fingers.size===2)return
+   capture(x,e);fingers.set(e.pointerId,[e.clientX,e.clientY])
+ }
+ x.onpointermove=e=>{
+   const p=fingers.get(e.pointerId)
+   if(!p)return
+   if(fingers.size===1)a.orbit((p[0]-e.clientX)*(mobile?.007:.005),(e.clientY-p[1])*(mobile?.006:.0045))
+   else {
+    const other=[...fingers.values()].find(v=>v!==p)
+    a.zoomBy((Math.hypot(other[0]-p[0],other[1]-p[1])-Math.hypot(other[0]-e.clientX,other[1]-e.clientY))*.004)
+   }
+   p[0]=e.clientX;p[1]=e.clientY
+ }
+ x.addEventListener('wheel',e=>{if(a.mode==='play')a.zoomBy(e.deltaY*.0012)})
+ document.addEventListener('contextmenu',e=>e.preventDefault())
+ for(let b of document.querySelectorAll('[data-key]')){
+  b.onpointerdown=e=>{
+    if(a.mode!=='play')return
+    capture(b,e);pads.set(e.pointerId,b);b.classList.add('held')
+    if(b.dataset.key==='KeyW'&&!a.driving)a.keys.add('ShiftLeft')
+    key(b.dataset.key)
+  }
+ }
+ for(let b of document.querySelectorAll('[data-do]'))b.onclick=()=>{
+   if(a.mode==='play'){b.blur();key(b.dataset.do)}
+ }
  function set(id,v,html=false){const el=$(id);if(el.dataset.val===v)return;el.dataset.val=v;el[html?'innerHTML':'textContent']=v}
  const pos3=new T.Vector3()
  function update(dt){
-  if(engineGain)try{
-    const on=a.mode==='play'&&a.driving&&sound
-    if(on){
-      const freq=38+Math.abs(a.speed)*2+Math.abs(a.speed)%9*4
-      engine.frequency.setTargetAtTime(freq,audio.currentTime,.06)
-    }
-    engineGain.gain.setTargetAtTime(on?.032+.0022*Math.abs(a.speed):0,audio.currentTime,.08)
-  }catch{engineGain=null;sound=false;audioUI()}
+  if(motorGain)try{
+    const power=a.mode==='play'&&a.driving&&sound?G.clamp(Math.abs(a.speed)/a.maxSpeed,0,1):0
+    motor.frequency.setTargetAtTime(152+255*power,audio.currentTime,.055)
+    motorGain.gain.setTargetAtTime(.016*power,audio.currentTime,.08)
+  }catch{motorGain=null;sound=false;audioUI()}
   if(a.mode!=='play')return
   now+=dt
   if(now-lastMap>.055){drawMap($('mini'));lastMap=now}
   let p=a.active().position,d=a.destination(),dst=Math.round(Math.hypot(p.x-d.x,p.z-d.z)),i=a.nearPlace()
   const area=Math.abs(p.x)>35?(p.x>0?'古城东街':'古城西街'):p.z>201?'世纪广场':p.z>155?'拱极楼':p.z>-14?'南大街':p.z>-67?'镇朔楼':p.z>-143?'鼓楼北街':p.z>-201?'清远楼':'古城北街'
-  set('area',area);set('travel',a.driving?'驾驶':'步行')
+  const inRing=Math.hypot(p.x-w.island.x,p.z-w.island.z)<w.island.outer+2
+  set('area',inRing?'鼓楼环岛':i===2?'镇朔楼':area);set('travel',a.driving?'骑行':'步行')
   if(performance.now()>until)$('banner').textContent=''
   const done=a.completed===4&&!a.racing
   set('taskTitle',a.racing?'穿城计时赛　'+a.index+' / 11':'古城留影　'+a.completed+' / 4')
@@ -3822,20 +4345,27 @@ function makeUI(game,w,scene,camera,renderer){
   set('target',a.racing?clock(a.elapsed)+'　'+arrow+' '+dst+' m':done?'四景已集齐':d.name+' · '+dst+' 米')
   $('dash').hidden=!a.driving
   if(a.driving){
-    set('gear',a.speed<-.02?'R':'D');set('kph',String(Math.round(Math.abs(a.speed)*3.6)).padStart(2,'0'))
-    $('rev').style.width=G.clamp(Math.abs(a.speed)/26.5*100+3,0,100)+'%'
+    set('gear',a.speed<-.02?'R':'EV');set('kph',String(Math.round(Math.abs(a.speed)*3.6)).padStart(2,'0'))
+    $('rev').style.width=G.clamp(Math.abs(a.speed)/a.maxSpeed*100+3,0,100)+'%'
   }
   const hint=(key,text)=>'<kbd>'+key+'</kbd>'+text
-  let labels=a.driving?hint('WASD','驾驶')+hint('空格','刹车'):hint('WASD','移动')+hint('Shift','跑步')
+  let labels=a.driving?hint('WASD','骑行')+hint('空格','刹车'):hint('WASD','移动')+hint('Shift','跑步')
   if(a.racing)labels+=hint('R','回到路标')
   else{
     if(a.driving)labels+=hint('E','下车')
-    else if(Math.hypot(p.x-a.car.position.x,p.z-a.car.position.z)<4.15)labels+=hint('E','上车')
+    else if(Math.hypot(p.x-a.car.position.x,p.z-a.car.position.z)<2.4)labels+=hint('E','上车')
     if(i>=0)labels+=hint('F','拍摄'+a.points[i].name)
     else labels+=hint('M','地图')
   }
   set('keys',labels,true)
-  document.querySelector('[data-key="Space"]').textContent=a.driving?'刹车':'跳跃'
+  const rideButton=document.querySelector('[data-do="KeyE"]')
+  set('rideTouch',a.driving?'下车':'上车')
+  rideButton.hidden=a.racing
+  document.querySelector('[data-do="KeyF"]').hidden=a.racing
+  document.querySelector('[data-do="KeyR"]').hidden=!a.racing
+  document.querySelector('[data-do="KeyF"]').classList.toggle('ready',i>=0)
+  set('brakeTouch',a.driving?'刹车':'跳跃')
+  set('goTouch',a.driving?'加速':'跑步')
   set('countdown',a.racing?(a.startTimer>0?String(Math.ceil(a.startTimer)):a.elapsed<.63?'出发':''):'')
   pos3.set(d.x,2.85,d.z).project(camera)
   const show=!done&&dst>(a.racing?7:d.range)&&dst<162&&Math.abs(pos3.x)<.83&&pos3.y<.46&&pos3.y>-.6&&pos3.z<1&&pos3.z>0
@@ -3854,23 +4384,38 @@ window.makeUI=makeUI
 ;
 ;(()=>{
  const T=THREE
+ const mobile=navigator.maxTouchPoints>0||matchMedia('(pointer: coarse)').matches
+ const light=mobile&&(navigator.deviceMemory||4)<=4
+ document.documentElement.classList.toggle('touchMode',mobile)
+ window.compactScene=mobile
  async function boot(){
   await loadSurfaces()
-  const renderer=new T.WebGLRenderer({canvas:document.getElementById('screen'),antialias:true,alpha:false,powerPreference:'high-performance'})
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+  const renderer=new T.WebGLRenderer({canvas:document.getElementById('screen'),antialias:!light,alpha:false,powerPreference:'high-performance'})
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=mobile?T.PCFShadowMap:T.PCFSoftShadowMap
   const camera=new T.PerspectiveCamera(61,innerWidth/innerHeight,.065,1100),scene=new T.Scene()
+  let quality=1
   function resize(){
-    const scale=Math.min(devicePixelRatio,1.5,Math.sqrt(2200000/(innerWidth*innerHeight)))
+    const pixels=mobile?(light?650000:960000):2200000
+    const scale=Math.min(devicePixelRatio,mobile?1.8:1.5,Math.sqrt(pixels/Math.max(1,innerWidth*innerHeight)))*quality
     camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
     renderer.setPixelRatio(scale);renderer.setSize(innerWidth,innerHeight,false)
   }
   resize();addEventListener('resize',resize)
+  if(mobile&&window.visualViewport)visualViewport.addEventListener('resize',resize)
   let ui
   const w=makeWorld(scene),game=makePlay(scene,w,camera,(...args)=>ui?.feedback(...args))
   ui=makeUI(game,w,scene,camera,renderer)
+  let samples=0,budget=0
   let last=performance.now(),prev='',sw=0,sh=0
   function frame(ts){
     const dt=Math.min(.09,Math.max(0,(ts-last)/1000));last=ts
+    if(mobile&&game.mode==='play'&&dt>0){
+     samples++;budget+=dt
+     if(samples>=50){
+       if(quality>.72&&budget/samples>.042){quality=Math.max(.72,quality-.14);resize()}
+       samples=budget=0
+     }
+    }
     if(game.mode==='play'||game.mode==='home'||prev!==game.mode||sw!==innerWidth||sh!==innerHeight){
      let left=dt
      while(left>0){const h=Math.min(left,1/75);game.update(h);left-=h}

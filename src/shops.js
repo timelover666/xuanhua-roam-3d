@@ -36,8 +36,9 @@
   function paint(key,w,h,draw,glow=0){
     if(cache.has(key))return cache.get(key)
     const c=document.createElement('canvas')
-    c.width=w;c.height=h
-    const ctx=c.getContext('2d')
+    const scale=window.compactScene?Math.min(.75,448/Math.max(w,h)):1
+    c.width=Math.ceil(w*scale);c.height=Math.ceil(h*scale)
+    const ctx=c.getContext('2d');ctx.scale(c.width/w,c.height/h)
     const rect=(x,y,a,b,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,a,b)}
     const grad=(a,b,c,d,top,bottom)=>{const g=ctx.createLinearGradient(a,b,c,d);g.addColorStop(0,top);g.addColorStop(1,bottom);return g}
     draw(rect,grad,ctx)
