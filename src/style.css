@@ -27,6 +27,11 @@ h1 span{color:var(--gold)}
 .english{letter-spacing:.38em;font-weight:900;font-family:Helvetica,Arial,sans-serif;transform:skew(-9deg);font-size:1.02rem;margin:.72em 0 2.45rem .22rem;text-shadow:.1em .1em .28em #17212b}
 .english b{letter-spacing:.02em;color:var(--gold)}
 nav{display:flex;flex-direction:column;gap:.69rem}
+#arcade{color:#93f3ff;background:#112f41}
+@media(orientation:landscape) and (max-height:550px){
+ .touchMode #intro nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(83vw,432px)}
+ .touchMode #intro .slab{width:100%;padding:0 .9rem}
+}
 .slab{background:#16232ef0;width:16.3rem;height:3.55rem;font-size:1.23rem;justify-content:space-between;letter-spacing:.05em;line-height:1;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);padding:0 1.65rem;transform:translateX(-.25rem);transition:transform .14s,background .14s}
 .slab span{flex:1;text-align:left;margin-left:.26em}
 .slab svg:last-child{font-size:.74em;opacity:.73}
@@ -91,6 +96,18 @@ footer button{flex:1;height:2.88rem;letter-spacing:.04em;font-size:1rem}
 .empty svg{font-size:2rem;color:#9bafba}
 #flash{background:white;pointer-events:none;animation:fade .34s ease-out forwards}
 @keyframes fade{to{opacity:0}}
+#gearRow{display:flex;justify-content:end;gap:4px;margin-top:5px}
+#gearRow button,#pulseInfo{background:#102b40ed;color:#8efbff;border:1px solid #73e3ee88;border-radius:9px;font:700 13px/1.3 system-ui}
+#gearRow button{pointer-events:auto;min-width:44px;min-height:38px;padding:0 6px}
+#gearRow #equip{background:#78f2f7;color:#092336}
+#pulseInfo,#sight{position:absolute;transform:translate(-50%,-50%);left:50%}
+#pulseInfo{bottom:10%;white-space:pre;text-align:center;padding:6px 10px}
+#sight{font:700 28px/1 system-ui;color:#adffff;text-shadow:0 1px 4px #001b42,0 0 3px #001b42}
+#touch #pulseFire{background:#7af6fa;color:#082034;border-radius:50%!important}
+.touchMode #pulseInfo{bottom:calc(var(--sb) + var(--pad) + 6px);font-size:12px}
+@media(orientation:landscape){.touchMode #pulseInfo{bottom:var(--sb)}}
+@media(max-width:370px){#touch .pedals{gap:4px}#touch .pedals button{width:48px}}
+@media(max-height:315px){.touchMode #gearRow{position:fixed;bottom:var(--sb);left:50%;transform:translateX(-50%)}.touchMode #pulseInfo{bottom:45px}}
 #touch{display:none}
 :root{
  --sl:max(env(safe-area-inset-left,0px),13px);--sr:max(env(safe-area-inset-right,0px),13px);
@@ -227,3 +244,93 @@ article{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
  .touchMode #mini{left:calc(var(--sl) + 7rem)}
  .touchMode #north{left:calc(var(--sl) + 7rem + var(--radar)*.5)}
 }
+
+#credit{position:absolute;right:2.3%;bottom:1.1%;max-width:50vw;text-align:right;font-size:.64rem;line-height:1.35;letter-spacing:.01em;color:#fff7e3b8;text-shadow:0 .06rem .2rem #081420cc;pointer-events:none;z-index:3}
+@media (max-height:430px){#credit{display:none}}
+@media (max-width:430px){#credit{max-width:72vw;font-size:.56rem}}
+
+/* ---- XHCommerce shopping UI (phase: shopping interaction) ------------------ */
+#hud #status #wallet{display:block;margin-top:.35em;font-size:.68em;letter-spacing:.01em;color:#ffe2a0;font-weight:700;white-space:nowrap;pointer-events:auto;cursor:pointer}
+#shopPrompt{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);display:flex;align-items:center;gap:.35rem;pointer-events:auto;background:#112c3bea;border:1px solid #ffda78;border-radius:999px;padding:.48rem .95rem;font-size:1.02rem;color:#fff5d4;box-shadow:0 .22rem .8rem #02152099;z-index:5;max-width:70vw;white-space:nowrap}
+#shopPrompt[hidden]{display:none}
+#shopPrompt kbd{margin:0}
+.touchMode #shopPrompt{font-size:1rem;bottom:auto;top:34%;padding:.55rem .95rem;border-width:2px}
+.touchMode #shopPrompt kbd{display:none}
+
+#market{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4;color:#fff9ed}
+#market[hidden]{display:none}
+#market button{pointer-events:auto}
+#marketBoard{position:absolute;left:2.5%;top:3.4%;display:flex;flex-direction:column;gap:.18rem;background:#0e2434e6;border-left:.22rem solid var(--gold);border-radius:.42rem;padding:.55rem .85rem;max-width:68vw}
+#marketBoard b{font-size:1.06rem;letter-spacing:.04em;color:#fff6d2}
+#marketBoard small{font-size:.72rem;color:#ffd77b}
+#marketHead{position:absolute;left:2.5%;top:calc(3.4% + 3.3rem);display:flex;gap:1rem;background:#0e2434c8;border-radius:.42rem;padding:.35rem .8rem;font-size:.9rem}
+#marketHead b{color:#ffda6e}
+#mkToast{position:absolute;left:50%;top:17%;transform:translateX(-50%);background:#17384af0;border:1px solid #ffd96c;border-radius:.44rem;padding:.44rem .9rem;color:#fff2c8;font-size:.96rem;white-space:nowrap;max-width:76vw;text-align:center}
+#mkToast:empty{display:none}
+#mkPrompt{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);display:flex;align-items:center;gap:.35rem;background:#122f3ef2;border:2px solid #ffd96a;border-radius:999px;padding:.55rem 1rem;font-size:1.04rem;color:#fff5d3;box-shadow:0 .22rem .8rem #021520aa;white-space:nowrap;max-width:72vw}
+#mkPrompt[hidden]{display:none}
+#mkPrompt kbd{margin:0}
+#marketPad{position:absolute;left:max(2.4%,var(--sl));bottom:max(4.5%,var(--sb));display:grid;grid-template-columns:repeat(3,2.65rem);grid-template-rows:repeat(2,2.65rem);gap:.32rem}
+#marketPad button{border-radius:.6rem;background:#10283bec;border:1px solid #9ab7c0;color:#fff3c9;font-size:1.25rem;box-shadow:0 .12rem .3rem #00132066;touch-action:none}
+#marketPad button.held,#marketPad button:active{background:#ffd35a;color:#152637;border-color:#fff2a8;transform:scale(.94)}
+#marketPad [data-move="KeyW"]{grid-column:2;grid-row:1}
+#marketPad [data-move="KeyA"]{grid-column:1;grid-row:2}
+#marketPad [data-move="KeyS"]{grid-column:2;grid-row:2}
+#marketPad [data-move="KeyD"]{grid-column:3;grid-row:2}
+#marketActions{position:absolute;right:2.5%;bottom:max(5%,var(--sb));display:flex;gap:.45rem;align-items:center}
+#marketActions button{background:#2a4658ee;border:1px solid #ffe19b;border-radius:.5rem;padding:.58rem .85rem;color:#fff7da;font-size:.98rem;min-height:42px}
+#marketActions button#mkBasket{background:#174052ee}
+#mkNotice{position:absolute;left:50%;bottom:4.2%;transform:translateX(-50%);margin:0;background:#0a212ed6;border-radius:.4rem;padding:.28rem .7rem;font-size:.74rem;color:#ffe4a1;text-align:center;max-width:88vw}
+.touchMode #marketBoard{top:max(2.5%,var(--st))}
+.touchMode #marketHead{top:calc(max(2.5%,var(--st)) + 3.5rem)}
+.touchMode #marketPad{bottom:calc(var(--sb) + 2.4rem)}
+.touchMode #marketActions{bottom:calc(var(--sb) + 2.4rem)}
+.touchMode #mkNotice{bottom:calc(var(--sb) + 8.8rem);font-size:.68rem;max-width:74vw}
+.touchMode #mkPrompt{bottom:calc(var(--sb) + 11.5rem);font-size:1rem}
+.touchMode #mkToast{top:22%;font-size:.9rem}
+
+/* shop modal contents */
+.shopNotice{font-size:.78rem;line-height:1.45;background:#214155;color:#ffeab1;padding:.52rem .7rem;border-radius:.44rem;border-left:.22rem solid var(--gold)}
+.shopHead{display:flex;justify-content:space-between;gap:.6rem;font-size:.92rem;margin:.45rem 0 .1rem;color:#e9f4ee}
+.shopMsg{min-height:1.2em;color:#ffe28b;font-weight:750;margin:.4em 0;font-size:.94rem}
+.shopGoods{display:grid;gap:.34rem;margin:.45rem 0 .6rem}
+.shopGood{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;align-items:center;gap:.34rem;background:#1b3142;border-radius:.44rem;padding:.32rem .45rem}
+.shopGood.in{background:#224454}
+.shopName{display:flex;flex-direction:column;min-width:0}
+.shopName b{font-size:.99rem}
+.shopName small{font-size:.7rem;color:#a9c3ce}
+.shopPrice{font-size:.82rem;color:#ffdb7c;white-space:nowrap}
+.shopQty{font-size:.82rem;color:#fff5d2;min-width:2em;text-align:center}
+.shopGood button,.shopOps button,.shopLine button{background:#2f4a5c;border-radius:.4rem;color:#fff5d5;min-width:2.1rem;min-height:2.1rem;font-size:1rem}
+.shopGood button:hover,.shopOps button:hover,.shopLine button:hover{background:#44657a}
+.shopBasket{background:#162c3b;border-radius:.44rem;padding:.45rem .6rem;margin:.45rem 0 .4rem;font-size:.9rem}
+.shopBasket>span{display:block;color:#b6cbd1;font-size:.84rem;margin-top:.3em}
+.shopLine{display:flex;align-items:center;gap:.5rem;padding:.18rem 0;border-top:1px solid #ffffff12}
+.shopLine span{flex:1;min-width:0}
+.shopLine em{font-style:normal;color:#ffe18c;font-weight:700;font-size:.86em}
+.shopWarn{color:#ffb7a8;font-size:.82rem;margin:.25em 0}
+.shopOps{display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap}
+.shopOps button{flex:1;min-height:2.5rem;padding:.3rem .55rem;font-size:.92rem}
+#shopClear{background:#493744}
+#shopCheckout{background:#a67628;color:#101e29;border:1px solid #ffe59e}
+.shopBag{font-size:.8rem;color:#c7d8da;margin:.2rem 0}
+.shopHint{font-size:.79rem;color:#b8ccd4;margin:.4rem 0 0}
+.touchMode .shopGood{padding:.4rem .45rem}
+.touchMode .shopGood button,.touchMode .shopLine button{min-width:38px;min-height:38px}
+.touchMode .shopOps button{min-height:44px;font-size:1rem}
+@media (max-width:460px){.shopGood{grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:.2rem}.shopPrice{font-size:.76rem}}
+
+.shopBasket.shopBasketEmpty{display:flex;align-items:center;gap:.6rem;padding:.45rem .6rem}
+.shopBasket.shopBasketEmpty>span{margin:0}
+.touchMode #mkPrompt kbd{display:none}
+
+/* Shopping modal: keep the title and the 取消选购 / 结账 / 离开 bar permanently
+   visible; only the body scrolls. Fixes the 1280×720 case where the old
+   in-body checkout button sat below the article clip while still inside the
+   viewport (elementFromPoint hit #modal). */
+article.shop{display:flex;flex-direction:column;overflow:hidden}
+article.shop>header{flex:0 0 auto}
+article.shop>#body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:1.04rem 0 1rem;padding-right:.22rem;scrollbar-gutter:stable}
+article.shop>footer{flex:0 0 auto}
+article.shop>footer button{min-width:0}
+@media (max-width:460px){article.shop>footer{gap:.4rem}article.shop>footer button{font-size:.9rem;padding:0 .3rem}}

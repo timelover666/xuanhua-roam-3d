@@ -151,15 +151,11 @@ function furnish(g,solid){
   groundShade(g,s*15.32,z+l*.5,5.4,l*1.61)
  }
 }
-function residents(g,lo,hi){
+function residents(list,lo,hi){
   const count=lo===-11||lo===98?13:4
   for(let i=0;i<count;i++){
     const side=i%2?-1:1,x=side*(11.18+rng()*2.22),z=lo+4+rng()*(hi-lo-9)
-    let figure=makePerson(1+(i%6))
-    figure.pose(rng()*5,.13,false,false)
-    figure.position.set(x,.015,z);figure.rotation.y=side*1.1+rng()*2-.7
-    figure.scale.setScalar(.86+rng()*.19)
-    g.add(figure);groundShade(g,x,z,1.75,1.04)
+    list.push({kind:1+i%6,x,z,lo,hi,yaw:side*1.1+rng()*2-.7,scale:.86+rng()*.14})
   }
 }
 function jets(scene){

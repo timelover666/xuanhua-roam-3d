@@ -1,7 +1,7 @@
 const fs=require('fs')
 const src=fs.readFileSync('build.cjs','utf8').split('const js=')[0]
 const engine=new Function('require',src+'return engine')(require)
-let files=['geometry','surfaces','street','actors','rider','shops','towers','stalls','roundabout','world']
+let files=['geometry','surfaces','mapdata','city','street','actors','rider','shops','towers','stalls','roundabout','world']
 
 let content=';(()=>{'+engine+'})();'+'\n;\n'+files.map(f=>fs.readFileSync('src/'+f+'.js','utf8')).join('\n;\n')
 const script=`

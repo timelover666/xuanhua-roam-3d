@@ -1,6 +1,6 @@
 const fs=require('fs')
 const engine=new Function('require',fs.readFileSync('build.cjs','utf8').split('const js=')[0]+'return engine')(require)
-const all=['geometry','surfaces','street','actors','rider','shops','towers','stalls','roundabout','world','play'].filter(f=>fs.existsSync('src/'+f+'.js')).map(f=>fs.readFileSync('src/'+f+'.js','utf8')).join('\n;\n')
+const all=['geometry','surfaces','mapdata','city','street','actors','rider','shops','towers','stalls','roundabout','world','crowd','play'].filter(f=>fs.existsSync('src/'+f+'.js')).map(f=>fs.readFileSync('src/'+f+'.js','utf8')).join('\n;\n')
 const script=`
 const T=THREE,r=new T.WebGLRenderer({antialias:true}),s=new T.Scene(),cam=new T.PerspectiveCamera(59,16/9,.08,1000)
 r.setSize(1280,720);document.body.appendChild(r.domElement)

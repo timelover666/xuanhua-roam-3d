@@ -97,6 +97,39 @@
     [0xa98141,0x7b5629,0x343743,0x2d2326,0xe5ab82,0xeee2cb,0xcccdcc],
     [0x44405b,0x292437,0x19283c,0x292122,0xe8b897,0xc5a5b9,0x403f5b]
   ];
+  // A backwards fall in local metres. Pelvis, trunk pitch, two planted
+  // heels and the supporting fingertips are animated in ground space.
+  // t     hipY  hipZ  pitch   ankleZ (L,R)    handY  handZ  spread
+  const fallKeys=[
+    [0,   .916, .000, .00,    .012, .012,     .697,-.023, .08],
+    [.13, .878, .117, .21,    .012, .019,     .913,-.177, .42],
+    [.28, .780, .305, .46,    .012, .117,    1.044,-.035, .65],
+    [.42, .588, .469, .69,    .006, .141,     .542, .407, .53],
+    [.53, .358, .561, .89,   -.046, .107,     .085, .944, .34],
+    [.59, .197, .606,1.04,   -.079, .073,     .013,1.171, .30],
+    [.65, .116, .635,1.28,   -.094, .026,     .012,1.222, .39],
+    [.74, .135, .651,1.36,   -.107,-.035,     .012,1.234, .44],
+    [.90, .116, .655,1.23,   -.111,-.030,     .012,1.213, .40],
+    [1.21,.116, .655,1.16,   -.111,-.021,     .012,1.207, .40],
+    [1.52,.116, .655,1.18,   -.111,-.021,     .012,1.207, .40],
+    [1.78,.116, .646, .99,   -.111, .036,     .012,1.207, .36],
+    [2.08,.121, .605, .60,   -.062, .212,     .012,1.139, .29],
+    [2.31,.141, .517, .22,    .011, .259,     .012, .849, .25],
+    [2.51,.222, .410,-.25,    .028, .259,     .036, .456, .24],
+    [2.69,.374, .260,-.57,    .028, .259,     .282,-.204, .30],
+    [2.96,.624, .120,-.45,    .028, .259,     .513,-.305, .31],
+    [3.19,.809, .051,-.28,    .028, .172,     .586,-.197, .21],
+    [3.41,.907, .013,-.04,    .012, .012,     .674,-.044, .12],
+    [3.60,.916, .000, .00,    .012, .012,     .697,-.023, .08]
+  ];
+  function fallValue(i,j,u){
+    const a=fallKeys[i],b=fallKeys[i+1],p=fallKeys[i-1],q=fallKeys[i+2];
+    const dt=b[0]-a[0],v=(b[j]-a[j])/dt;
+    const slope=d=>v*d>0?2*v*d/(v+d):0;
+    const m=p?slope((a[j]-p[j])/(a[0]-p[0])):0;
+    const n=q?slope((q[j]-b[j])/(q[0]-b[0])):0;
+    return a[j]+(b[j]-a[j])*u*u*(3-2*u)+dt*u*(1-u)*(m*(1-u)-n*u);
+  }
   window.makePerson=function makePerson(variant=0){
     const k=(Math.abs(variant|0)%looks.length),hero=k===0;
     const [shell,dark,pants,hair,skinTone,trim,shoe]=looks[k];
@@ -253,7 +286,49 @@
       }
       arms.push({s,arm,elbow});
     }
+    let fallen=false;
+    if(!hero)r.fallPose=(t,side=1)=>{
+      if(t<=0||t>=3.6){r.pose();return}
+      fallen=true;
+      let i=0;
+      while(t>fallKeys[i+1][0])i++;
+      const u=(t-fallKeys[i][0])/(fallKeys[i+1][0]-fallKeys[i][0]);
+      const val=j=>fallValue(i,j,u);
+      const smooth=(a,b)=>{const f=clamp((t-a)/(b-a),0,1);return f*f*(3-2*f)};
+      const pulse=(a,b,d)=>smooth(a,b)*(1-smooth(b,d));
+      const low=smooth(.51,.65)*(1-smooth(2.30,2.58)),sign=side<0?-1:1;
+      const y=val(1),z=val(2),pitch=val(3);
+      hips.position.set(0,y,z);
+      body.position.y=(loose?.041:.012)*low;
+      body.rotation.set(pitch,0,0);
+      head.rotation.set(-pitch*.32-.15*pulse(.21,.72,1.11)-.16*pulse(1.50,2.02,2.58),
+        sign*(.10*pulse(.12,.44,.84)-.24*pulse(.96,1.61,2.65)),sign*.07*low);
+      for(const {s,leg,shin,foot} of legs){
+        const lead=s===sign;
+        const lift=lead?.046*pulse(.36,.72,1.06)+.041*pulse(2.02,2.18,2.38):
+          .071*pulse(.09,.28,.48)+.084*pulse(.49,.73,1.05)+.068*pulse(1.69,1.98,2.27)+.083*pulse(2.97,3.23,3.43);
+        const toe=(lead?.72:.44)*smooth(.40,.77)*(1-smooth(1.63,2.17));
+        const drop=y-.103*Math.cos(toe)-.086*Math.sin(toe)-lift,fw=z-val(lead?4:5);
+        const k=Math.acos(clamp((drop*drop+fw*fw-.416**2-.402**2)/(2*.416*.402),-1,1));
+        const h=Math.atan2(fw,drop)+Math.atan2(.402*Math.sin(k),.416+.402*Math.cos(k));
+        leg.rotation.x=h;shin.rotation.x=-k;foot.rotation.x=k-h+toe;
+      }
+      const shoulderY=y+body.position.y+.427*Math.cos(pitch),shoulderZ=z+.427*Math.sin(pitch);
+      for(const {s,arm,elbow} of arms){
+        const asym=sign*s*(pulse(.06,.28,.58)+.58*pulse(2.41,2.78,3.37));
+        const spread=s*val(8),drop=(shoulderY-val(6)-.035*asym)/Math.cos(spread);
+        const fw=shoulderZ-val(7)+.04*asym+.025*s*sign*low;
+        const k=Math.acos(clamp((drop*drop+fw*fw-.269**2-.381**2)/(2*.269*.381),-1,1));
+        const h=Math.atan2(fw,drop)-Math.atan2(.381*Math.sin(k),.269+.381*Math.cos(k));
+        arm.rotation.set(-pitch,0,0);arm.rotateZ(spread);arm.rotateX(h);
+        elbow.rotation.set(k,0,0);
+      }
+    };
     r.pose=(phase=0,strength=0,run=false,jump=false)=>{
+      if(fallen){
+        fallen=false;hips.position.z=0;
+        for(const {s,arm,elbow} of arms){arm.rotation.y=0;elbow.rotation.z=-s*.053}
+      }
       const a=clamp(strength,0,1),b=run?1:0;
       const swing=Math.cos(phase),activity=jump?0:a;
       const breathe=.003*Math.sin(phase*1.5)*(1-activity);
@@ -282,7 +357,7 @@
         elbow.rotation.x=jump?.62:.31+.11*a+.69*b*a+.13*v;
       }
     };
-    if(hero)r.bones={hips,body,head,arms,legs};
+    r.bones={hips,body,head,arms,legs};
     r.pose(0,0);
     return r;
   };

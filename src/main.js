@@ -20,11 +20,13 @@
   if(mobile&&window.visualViewport)visualViewport.addEventListener('resize',resize)
   let ui
   const w=makeWorld(scene),game=makePlay(scene,w,camera,(...args)=>ui?.feedback(...args))
+  const shop=makeShopping(game,w,scene,camera,renderer);game.shop=shop
   ui=makeUI(game,w,scene,camera,renderer)
   let samples=0,budget=0
   let last=performance.now(),prev='',sw=0,sh=0
   function frame(ts){
     const dt=Math.min(.09,Math.max(0,(ts-last)/1000));last=ts
+    if(game.arcade&&game.arcade.phase!=='closed'){prev='';requestAnimationFrame(frame);return}
     if(mobile&&game.mode==='play'&&dt>0){
      samples++;budget+=dt
      if(samples>=50){
@@ -32,10 +34,16 @@
        samples=budget=0
      }
     }
-    if(game.mode==='play'||game.mode==='home'||prev!==game.mode||sw!==innerWidth||sh!==innerHeight){
+    const live=game.mode==='play'||game.mode==='home'||game.mode==='market'
+    if(live||prev!==game.mode||sw!==innerWidth||sh!==innerHeight){
      let left=dt
-     while(left>0){const h=Math.min(left,1/75);game.update(h);left-=h}
-     game.frame()
+     while(left>0){
+      const h=Math.min(left,1/75)
+      if(game.mode==='market')shop.update(h);else game.update(h)
+      left-=h
+     }
+     if(game.mode==='market')shop.frame();else game.frame()
+     game.field.frame(dt)
      renderer.render(scene,camera)
      sw=innerWidth;sh=innerHeight;prev=game.mode
      ui.update(dt)
